@@ -74,7 +74,7 @@ const Layout: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen flex bg-gradient-to-br ">
+    <div className="h-screen flex bg-gradient-to-br overflow-hidden">
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
         <div
@@ -89,7 +89,8 @@ const Layout: React.FC = () => {
       <motion.div
         className={cn(
           "fixed inset-y-0 left-0 z-50 transform transition-all duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0",
-          "bg-white/95 backdrop-blur-xl border-r border-gray-200/50 shadow-xl"
+          "bg-white/95 backdrop-blur-xl border-r border-gray-200/50 shadow-xl h-screen",
+          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         )}
         animate={sidebarCollapsed ? "collapsed" : "expanded"}
         variants={sidebarVariants}
@@ -120,12 +121,13 @@ const Layout: React.FC = () => {
             </div>
             <button
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              className="hidden lg:flex w-8 h-8 items-center justify-center rounded-lg bg-white/20 hover:bg-white/30 transition-colors relative z-10"
+              className="hidden lg:flex w-8 h-8 items-center justify-center rounded-lg bg-white/20 hover:bg-white/30 transition-all duration-300 relative z-10 group"
+              title={sidebarCollapsed ? "Expandir sidebar" : "Recolher sidebar"}
             >
               <ChevronRightIcon
                 fontSize="small"
                 className={cn(
-                  "text-white transition-transform",
+                  "text-white transition-transform duration-300",
                   sidebarCollapsed && "rotate-180"
                 )}
               />
@@ -133,7 +135,7 @@ const Layout: React.FC = () => {
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 px-4 py-8 space-y-3 overflow-y-auto">
+          <nav className="flex-1 px-4 py-8 space-y-3 overflow-y-auto scrollbar-hide">
             {navigation.map((item) => {
               const isActive = location.pathname === item.href;
               return (
@@ -161,7 +163,8 @@ const Layout: React.FC = () => {
                       )}
                       <div
                         className={cn(
-                          "flex items-center justify-center w-10 h-10 rounded-lg mr-4 transition-all duration-300 relative z-10",
+                          "flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-300 relative z-10",
+                          sidebarCollapsed ? "mr-0" : "mr-4",
                           isActive
                             ? "bg-white/20 text-white"
                             : "bg-gray-100 text-gray-600 group-hover:bg-yellow-100 group-hover:text-yellow-700"
@@ -214,9 +217,10 @@ const Layout: React.FC = () => {
                     </Link>
                   </motion.div>
                   {sidebarCollapsed && (
-                    <div className="absolute left-full top-1/2 -translate-y-1/2 ml-4 px-3 py-2 bg-gray-900 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
+                    <div className="absolute left-full top-1/2 -translate-y-1/2 ml-4 px-3 py-2 bg-gray-900 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap z-50 shadow-lg">
                       <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 w-2 h-2 bg-gray-900 rotate-45" />
-                      {item.name}
+                      <div className="font-medium">{item.name}</div>
+                      <div className="text-xs text-gray-300 mt-1">{item.description}</div>
                     </div>
                   )}
                 </div>
@@ -228,9 +232,10 @@ const Layout: React.FC = () => {
           <div className="p-4 border-t border-gray-200/50">
             <div
               className={cn(
-                "flex items-center p-3 rounded-xl bg-gradient-to-r from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-50 transition-all duration-300 cursor-pointer group",
+                "flex items-center p-3 rounded-xl bg-gradient-to-r from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-50 transition-all duration-300 cursor-pointer group relative",
                 sidebarCollapsed && "justify-center"
               )}
+              title={sidebarCollapsed ? "Dr. Exemplo - Administrador" : ""}
             >
               <div className="relative">
                 <div 
@@ -262,6 +267,13 @@ const Layout: React.FC = () => {
                   <MoreVertIcon fontSize="small" />
                 </button>
               )}
+              {sidebarCollapsed && (
+                <div className="absolute left-full top-1/2 -translate-y-1/2 ml-4 px-3 py-2 bg-gray-900 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none whitespace-nowrap z-50 shadow-lg">
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 w-2 h-2 bg-gray-900 rotate-45" />
+                  <div className="font-medium">Dr. Exemplo</div>
+                  <div className="text-xs text-gray-300 mt-1">Administrador • Online</div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -274,7 +286,7 @@ const Layout: React.FC = () => {
         )}
       >
         {/* Top header */}
-        <header className="bg-white/80  backdrop-blur-xl border-b border-gray-200/50  sticky top-0 z-30 flex-1 w-full">
+        <header className="bg-white/80 backdrop-blur-xl border-b border-gray-200/50 w-full">
           <div className="flex items-center justify-between h-20 px-6">
             <div className="flex items-center space-x-4">
               <button
@@ -296,32 +308,11 @@ const Layout: React.FC = () => {
             </div>
 
             <div className="flex items-center space-x-3">
-              {/* Search */}
-              <div className="relative hidden md:block">
-                <input
-                  type="text"
-                  placeholder="Buscar pacientes, agendamentos..."
-                  className="w-80 pl-12 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 focus:bg-white transition-all duration-200 text-sm"
-                />
-                <SearchIcon
-                  fontSize="small"
-                  className="absolute left-4 top-3.5 text-gray-400"
-                />
-              </div>
-
-              {/* Quick Actions */}
-              <button className="p-3 text-gray-500 hover:text-yellow-600 hover:bg-yellow-50 rounded-xl transition-all duration-200 relative group">
-                <AddIcon fontSize="small" />
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                  Novo agendamento
-                </div>
-              </button>
-
               {/* Notifications */}
               <button className="p-3 text-gray-500 hover:text-yellow-600 hover:bg-yellow-50 rounded-xl transition-all duration-200 relative group">
                 <NotificationsIcon fontSize="small" />
                 <span className="absolute top-2 right-2 w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></span>
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                   Notificações
                 </div>
               </button>
@@ -336,13 +327,13 @@ const Layout: React.FC = () => {
                 ) : (
                   <Brightness7Icon fontSize="small" />
                 )}
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 dark:bg-gray-200 text-white dark:text-gray-900 text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-gray-900 dark:bg-gray-200 text-white dark:text-gray-900 text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                   Alternar Tema
                 </div>
               </button>
               <button className="p-3 text-gray-500 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-800 rounded-xl transition-all duration-200 relative group">
                 <SettingsIcon fontSize="small" />
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 dark:bg-gray-200 text-white dark:text-gray-900 text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-gray-900 dark:bg-gray-200 text-white dark:text-gray-900 text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                   Configurações
                 </div>
               </button>
@@ -350,8 +341,8 @@ const Layout: React.FC = () => {
           </div>
         </header>
 
-        <main className="pt-20 pl-0 pr-4 sm:pr-6 md:pr-8 min-h-screen">
-          <div className="max-w-7xl mx-auto w-full flex flex-col items-center">
+        <main className="flex-1 p-6 overflow-auto scrollbar-hide">
+          <div className="max-w-7xl mx-auto w-full">
             <Outlet />
           </div>
         </main>

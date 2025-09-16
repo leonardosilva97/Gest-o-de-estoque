@@ -1,19 +1,79 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardContent, Button, Input, Textarea, Modal } from '../components/ui';
-import type { MedicalRecord, BeforeAfterPhoto } from '../types/index';
+import type { MedicalRecord, BeforeAfterPhoto, Patient } from '../types/index';
 
 const Prontuario: React.FC = () => {
-  const [selectedPatient, setSelectedPatient] = useState<string>('1');
-  const [activeTab, setActiveTab] = useState<'historico' | 'fotos' | 'evolucao'>('historico');
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [selectedPatientId, setSelectedPatientId] = useState<string>('');
+  const [selectedPatientName, setSelectedPatientName] = useState<string>('');
+  const [activeTab, setActiveTab] = useState<'dados' | 'historico' | 'fotos' | 'evolucao'>('dados');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalType, setModalType] = useState<'consulta' | 'foto'>('consulta');
   const [selectedPhoto, setSelectedPhoto] = useState<BeforeAfterPhoto | null>(null);
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [showSuggestions, setShowSuggestions] = useState<boolean>(false);
 
-  // Dados mockados
+  // Capturar dados da URL
+  useEffect(() => {
+    const patientId = searchParams.get('patientId');
+    const patientName = searchParams.get('patientName');
+    
+    if (patientId && patientName) {
+      setSelectedPatientId(patientId);
+      setSelectedPatientName(decodeURIComponent(patientName));
+      setSearchTerm(decodeURIComponent(patientName));
+    }
+  }, [searchParams]);
+
+  // Dados mockados expandidos
   const patients = [
-    { id: '1', name: 'Maria Silva Santos' },
-    { id: '2', name: 'João Santos Oliveira' },
-    { id: '3', name: 'Ana Costa Lima' },
+    { 
+      id: '1', 
+      name: 'Maria Silva Santos',
+      email: 'maria.silva@email.com',
+      phone: '(11) 99999-9999',
+      birthDate: new Date('1985-03-15'),
+      cpf: '123.456.789-00',
+      address: {
+        street: 'Rua das Flores, 123',
+        neighborhood: 'Centro',
+        city: 'São Paulo',
+        state: 'SP',
+        zipCode: '01234-567'
+      }
+    },
+    { 
+      id: '2', 
+      name: 'João Santos Oliveira',
+      email: 'joao.santos@email.com',
+      phone: '(11) 88888-8888',
+      birthDate: new Date('1978-07-22'),
+      cpf: '987.654.321-00',
+      address: {
+        street: 'Av. Paulista, 456',
+        neighborhood: 'Bela Vista',
+        city: 'São Paulo',
+        state: 'SP',
+        zipCode: '01310-100'
+      }
+    },
+    { 
+      id: '3', 
+      name: 'Ana Costa Lima',
+      email: 'ana.costa@email.com',
+      phone: '(11) 77777-7777',
+      birthDate: new Date('1992-11-08'),
+      cpf: '456.789.123-00',
+      address: {
+        street: 'Rua Augusta, 789',
+        neighborhood: 'Consolação',
+        city: 'São Paulo',
+        state: 'SP',
+        zipCode: '01305-000'
+      }
+    },
   ];
 
   const medicalRecords: MedicalRecord[] = [
@@ -21,74 +81,125 @@ const Prontuario: React.FC = () => {
       id: '1',
       patientId: '1',
       date: new Date('2024-01-15'),
-      type: 'consultation',
-      title: 'Consulta de Avaliação',
-      description: 'Paciente apresenta sinais de envelhecimento facial, com rugas de expressão na região periorbital e sulcos nasogenianos. Solicitou tratamento para rejuvenescimento.',
-      diagnosis: 'Envelhecimento facial grau II',
-      treatment: 'Aplicação de toxina botulínica + preenchimento com ácido hialurônico',
-      observations: 'Paciente sem contraindicações. Orientada sobre cuidados pós-procedimento.',
       professionalId: 'prof1',
-      professionalName: 'Dr. Carlos Mendes',
-      attachments: []
+      type: 'consultation',
+      chief_complaint: 'Deseja rejuvenescimento facial',
+      history_present_illness: 'Paciente relata aparecimento de rugas de expressão nos últimos 2 anos, principalmente na região frontal e periorbital. Não apresenta dor ou desconforto.',
+      physical_examination: 'Pele com sinais de fotoenvelhecimento grau II. Rugas dinâmicas em região frontal, glabelar e periorbital. Sulcos nasogenianos moderados. Pele com boa elasticidade.',
+      diagnosis: 'Envelhecimento facial grau II - Rugas dinâmicas',
+      treatment_plan: 'Aplicação de toxina botulínica em região frontal, glabelar e periorbital. Preenchimento com ácido hialurônico em sulcos nasogenianos.',
+      medications: 'Não utiliza medicações regulares',
+      allergies: ['Penicilina'],
+      observations: 'Paciente sem contraindicações para o procedimento. Orientada sobre cuidados pré e pós-procedimento. Assinado termo de consentimento.',
+      createdAt: new Date('2024-01-15'),
+      updatedAt: new Date('2024-01-15')
     },
     {
       id: '2',
       patientId: '1',
       date: new Date('2024-01-22'),
-      type: 'procedure',
-      title: 'Aplicação de Toxina Botulínica',
-      description: 'Realizada aplicação de 50 unidades de toxina botulínica na região frontal, glabelar e periorbital.',
-      diagnosis: '',
-      treatment: 'Toxina botulínica - 50U',
-      observations: 'Procedimento realizado sem intercorrências. Paciente orientada sobre cuidados.',
       professionalId: 'prof1',
-      professionalName: 'Dr. Carlos Mendes',
-      attachments: []
+      type: 'procedure',
+      chief_complaint: '',
+      history_present_illness: '',
+      physical_examination: 'Pele limpa e preparada para procedimento',
+      diagnosis: '',
+      treatment_plan: 'Aplicação de 50 unidades de toxina botulínica',
+      medications: '',
+      observations: 'Procedimento realizado sem intercorrências. Aplicadas 20U em região frontal, 20U em glabelar e 10U em periorbital bilateral. Paciente orientada sobre cuidados pós-procedimento.',
+      createdAt: new Date('2024-01-22'),
+      updatedAt: new Date('2024-01-22')
     },
     {
       id: '3',
       patientId: '1',
       date: new Date('2024-02-05'),
-      type: 'followup',
-      title: 'Retorno - 15 dias',
-      description: 'Paciente retorna para avaliação pós-procedimento. Resultado satisfatório, sem complicações.',
-      diagnosis: '',
-      treatment: '',
-      observations: 'Excelente resultado. Paciente satisfeita. Agendado retorno em 3 meses.',
       professionalId: 'prof1',
-      professionalName: 'Dr. Carlos Mendes',
-      attachments: []
+      type: 'follow_up',
+      chief_complaint: 'Retorno para avaliação',
+      history_present_illness: 'Paciente retorna após 15 dias do procedimento',
+      physical_examination: 'Resultado satisfatório da aplicação. Redução significativa das rugas dinâmicas. Sem sinais de complicações.',
+      diagnosis: 'Evolução satisfatória pós-procedimento',
+      treatment_plan: 'Manter cuidados. Retorno em 3 meses para reavaliação',
+      observations: 'Excelente resultado. Paciente muito satisfeita. Orientada sobre proteção solar e cuidados com a pele.',
+      createdAt: new Date('2024-02-05'),
+      updatedAt: new Date('2024-02-05')
     }
   ];
+
+  // Filtrar pacientes baseado no termo de pesquisa
+  const filteredPatients = patients.filter(patient =>
+    patient.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Função para selecionar paciente
+  const handleSelectPatient = (patient: any) => {
+    setSelectedPatientId(patient.id);
+    setSelectedPatientName(patient.name);
+    setSearchTerm(patient.name);
+    setShowSuggestions(false);
+  };
+
+  // Função para lidar com mudanças no input de pesquisa
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    setShowSuggestions(value.length > 0);
+    
+    // Se o valor estiver vazio, limpar seleção
+    if (value === '') {
+      setSelectedPatientId('');
+      setSelectedPatientName('');
+    }
+  };
 
   const beforeAfterPhotos: BeforeAfterPhoto[] = [
     {
       id: '1',
       patientId: '1',
-      beforePhoto: '/api/placeholder/300/400',
-      afterPhoto: '/api/placeholder/300/400',
-      date: new Date('2024-01-15'),
-      procedure: 'Toxina Botulínica + Preenchimento',
-      description: 'Região frontal e periorbital - Antes e 30 dias após',
-      tags: ['frontal', 'periorbital', 'toxina', 'preenchimento']
+      beforePhoto: {
+        url: '/api/placeholder/300/400',
+        filename: 'antes_frontal.jpg',
+        uploadedAt: new Date('2024-01-15')
+      },
+      afterPhoto: {
+        url: '/api/placeholder/300/400',
+        filename: 'depois_frontal.jpg',
+        uploadedAt: new Date('2024-02-15')
+      },
+      description: 'Região frontal - Antes e 30 dias após aplicação de toxina botulínica',
+      treatmentDate: new Date('2024-01-22'),
+      createdAt: new Date('2024-01-15')
     },
     {
       id: '2',
       patientId: '1',
-      beforePhoto: '/api/placeholder/300/400',
-      afterPhoto: '/api/placeholder/300/400',
-      date: new Date('2024-02-01'),
-      procedure: 'Preenchimento Labial',
-      description: 'Aumento de volume labial - Antes e 15 dias após',
-      tags: ['labial', 'preenchimento', 'volume']
+      beforePhoto: {
+        url: '/api/placeholder/300/400',
+        filename: 'antes_periorbital.jpg',
+        uploadedAt: new Date('2024-01-15')
+      },
+      afterPhoto: {
+        url: '/api/placeholder/300/400',
+        filename: 'depois_periorbital.jpg',
+        uploadedAt: new Date('2024-02-15')
+      },
+      description: 'Região periorbital - Antes e 30 dias após aplicação de toxina botulínica',
+      treatmentDate: new Date('2024-01-22'),
+      createdAt: new Date('2024-01-15')
     }
+  ];
+
+  const professionals = [
+    { id: 'prof1', name: 'Dr. Carlos Mendes' },
+    { id: 'prof2', name: 'Dra. Ana Silva' }
   ];
 
   const getRecordTypeColor = (type: string) => {
     switch (type) {
-      case 'consultation': return 'bg-brand-100 text-brand-800';
-      case 'procedure': return 'bg-gold-100 text-gold-800';
-      case 'followup': return 'bg-green-100 text-green-800';
+      case 'consultation': return 'bg-blue-100 text-blue-800';
+      case 'procedure': return 'bg-purple-100 text-purple-800';
+      case 'follow_up': return 'bg-green-100 text-green-800';
+      case 'emergency': return 'bg-red-100 text-red-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
@@ -97,34 +208,71 @@ const Prontuario: React.FC = () => {
     switch (type) {
       case 'consultation': return 'Consulta';
       case 'procedure': return 'Procedimento';
-      case 'followup': return 'Retorno';
+      case 'follow_up': return 'Retorno';
+      case 'emergency': return 'Emergência';
       default: return 'Outros';
     }
   };
 
-  const filteredRecords = medicalRecords.filter(record => record.patientId === selectedPatient);
-  const filteredPhotos = beforeAfterPhotos.filter(photo => photo.patientId === selectedPatient);
+  const currentPatient = patients.find(p => p.id === selectedPatientId);
+  const filteredRecords = medicalRecords.filter(record => record.patientId === selectedPatientId);
+  const filteredPhotos = beforeAfterPhotos.filter(photo => photo.patientId === selectedPatientId);
+
+  const calculateAge = (birthDate: Date) => {
+    const today = new Date();
+    const age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      return age - 1;
+    }
+    return age;
+  };
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-neutral-900">Prontuário Eletrônico</h1>
-          <p className="text-neutral-600 mt-1">
-            Histórico clínico e evolução dos pacientes
-          </p>
+        <div className="flex items-center space-x-4">
+          <Button variant="outline" onClick={() => navigate('/pacientes')}>
+            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            Voltar
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold text-neutral-900">
+              Prontuário - {selectedPatientName || 'Paciente'}
+            </h1>
+            <p className="text-neutral-600 mt-1">
+              Histórico clínico completo e detalhado
+            </p>
+          </div>
         </div>
         <div className="flex items-center space-x-3">
-          <select 
-            className="px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-            value={selectedPatient}
-            onChange={(e) => setSelectedPatient(e.target.value)}
-          >
-            {patients.map(patient => (
-              <option key={patient.id} value={patient.id}>{patient.name}</option>
-            ))}
-          </select>
+          <div className="relative">
+            <Input
+              type="text"
+              placeholder="Pesquisar paciente..."
+              value={searchTerm}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              onFocus={() => setShowSuggestions(searchTerm.length > 0)}
+              className="w-64"
+            />
+            {showSuggestions && filteredPatients.length > 0 && (
+              <div className="absolute top-full left-0 right-0 bg-white border border-neutral-300 rounded-lg shadow-lg z-10 max-h-60 overflow-y-auto">
+                {filteredPatients.map(patient => (
+                  <button
+                    key={patient.id}
+                    onClick={() => handleSelectPatient(patient)}
+                    className="w-full text-left px-3 py-2 hover:bg-neutral-50 border-b border-neutral-100 last:border-b-0"
+                  >
+                    <div className="font-medium text-neutral-900">{patient.name}</div>
+                    <div className="text-sm text-neutral-600">{patient.email}</div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <Button onClick={() => { setModalType('consulta'); setIsModalOpen(true); }}>
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -134,230 +282,409 @@ const Prontuario: React.FC = () => {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="border-b border-neutral-200">
-        <nav className="-mb-px flex space-x-8">
-          <button
-            onClick={() => setActiveTab('historico')}
-            className={`py-2 px-1 border-b-2 font-medium text-sm ${
-              activeTab === 'historico'
-                ? 'border-primary-500 text-primary-600'
-                : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
-            }`}
-          >
-            Histórico Clínico
-          </button>
-          <button
-            onClick={() => setActiveTab('fotos')}
-            className={`py-2 px-1 border-b-2 font-medium text-sm ${
-              activeTab === 'fotos'
-                ? 'border-primary-500 text-primary-600'
-                : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
-            }`}
-          >
-            Fotos Comparativas
-          </button>
-          <button
-            onClick={() => setActiveTab('evolucao')}
-            className={`py-2 px-1 border-b-2 font-medium text-sm ${
-              activeTab === 'evolucao'
-                ? 'border-primary-500 text-primary-600'
-                : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
-            }`}
-          >
-            Evolução
-          </button>
-        </nav>
-      </div>
+      {selectedPatientId && (
+        <>
+          {/* Tabs */}
+          <div className="border-b border-neutral-200">
+            <nav className="-mb-px flex space-x-8">
+              <button
+                onClick={() => setActiveTab('dados')}
+                className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'dados'
+                    ? 'border-primary-500 text-primary-600'
+                    : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
+                }`}
+              >
+                Dados do Paciente
+              </button>
+              <button
+                onClick={() => setActiveTab('historico')}
+                className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'historico'
+                    ? 'border-primary-500 text-primary-600'
+                    : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
+                }`}
+              >
+                Histórico Clínico
+              </button>
+              <button
+                onClick={() => setActiveTab('fotos')}
+                className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'fotos'
+                    ? 'border-primary-500 text-primary-600'
+                    : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
+                }`}
+              >
+                Fotos Comparativas
+              </button>
+              <button
+                onClick={() => setActiveTab('evolucao')}
+                className={`py-2 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === 'evolucao'
+                    ? 'border-primary-500 text-primary-600'
+                    : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
+                }`}
+              >
+                Evolução
+              </button>
+            </nav>
+          </div>
 
-      {/* Conteúdo das Tabs */}
-      {activeTab === 'historico' && (
-        <div className="space-y-4">
-          {filteredRecords.length > 0 ? (
-            filteredRecords.map((record) => (
-              <Card key={record.id}>
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-center space-x-3">
-                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                        getRecordTypeColor(record.type)
-                      }`}>
-                        {getRecordTypeText(record.type)}
-                      </span>
-                      <h3 className="text-lg font-medium text-neutral-900">{record.title}</h3>
+          {/* Conteúdo das Tabs */}
+          {activeTab === 'dados' && currentPatient && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Dados Pessoais */}
+              <Card>
+                <CardHeader title="Dados Pessoais" />
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-700 mb-1">Nome Completo</label>
+                      <p className="text-neutral-900 font-medium">{currentPatient.name}</p>
                     </div>
-                    <div className="text-right text-sm text-neutral-600">
-                      <p>{record.date.toLocaleDateString('pt-BR')}</p>
-                      <p>{record.professionalName}</p>
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-700 mb-1">Idade</label>
+                      <p className="text-neutral-900">{calculateAge(currentPatient.birthDate)} anos</p>
                     </div>
                   </div>
-                  
-                  <div className="space-y-3">
-                    {record.description && (
-                      <div>
-                        <h4 className="font-medium text-neutral-700 mb-1">Descrição:</h4>
-                        <p className="text-neutral-600">{record.description}</p>
-                      </div>
-                    )}
-                    
-                    {record.diagnosis && (
-                      <div>
-                        <h4 className="font-medium text-neutral-700 mb-1">Diagnóstico:</h4>
-                        <p className="text-neutral-600">{record.diagnosis}</p>
-                      </div>
-                    )}
-                    
-                    {record.treatment && (
-                      <div>
-                        <h4 className="font-medium text-neutral-700 mb-1">Tratamento:</h4>
-                        <p className="text-neutral-600">{record.treatment}</p>
-                      </div>
-                    )}
-                    
-                    {record.observations && (
-                      <div>
-                        <h4 className="font-medium text-neutral-700 mb-1">Observações:</h4>
-                        <p className="text-neutral-600">{record.observations}</p>
-                      </div>
-                    )}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-700 mb-1">Data de Nascimento</label>
+                      <p className="text-neutral-900">{currentPatient.birthDate.toLocaleDateString('pt-BR')}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-700 mb-1">CPF</label>
+                      <p className="text-neutral-900">{currentPatient.cpf}</p>
+                    </div>
                   </div>
-                  
-                  <div className="flex justify-end mt-4 pt-4 border-t border-neutral-200">
-                    <Button variant="outline" size="sm">
-                      <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                      </svg>
-                      Editar
-                    </Button>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-700 mb-1">Telefone</label>
+                      <p className="text-neutral-900">{currentPatient.phone}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-700 mb-1">Email</label>
+                      <p className="text-neutral-900">{currentPatient.email}</p>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
-            ))
-          ) : (
-            <Card>
-              <CardContent className="p-8 text-center">
-                <svg className="w-12 h-12 text-neutral-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <p className="text-neutral-600">Nenhum registro encontrado para este paciente</p>
-                <Button className="mt-4" onClick={() => { setModalType('consulta'); setIsModalOpen(true); }}>
-                  Adicionar Primeira Consulta
-                </Button>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      )}
 
-      {activeTab === 'fotos' && (
-        <div className="space-y-6">
-          <div className="flex justify-between items-center">
-            <h2 className="text-xl font-semibold text-neutral-900">Fotos Comparativas</h2>
-            <Button onClick={() => { setModalType('foto'); setIsModalOpen(true); }}>
-              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-              Adicionar Fotos
-            </Button>
-          </div>
-          
-          {filteredPhotos.length > 0 ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {filteredPhotos.map((photo) => (
-                <Card key={photo.id} className="overflow-hidden">
-                  <CardHeader 
-                    title={photo.procedure} 
-                    subtitle={photo.date.toLocaleDateString('pt-BR')} 
-                  />
-                  <CardContent className="p-0">
-                    <div className="grid grid-cols-2">
-                      <div className="relative">
-                        <img 
-                          src={photo.beforePhoto} 
-                          alt="Antes" 
-                          className="w-full h-64 object-cover cursor-pointer hover:opacity-90 transition-opacity"
-                          onClick={() => setSelectedPhoto(photo)}
-                        />
-                        <div className="absolute bottom-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded text-sm">
-                          Antes
-                        </div>
-                      </div>
-                      <div className="relative">
-                        <img 
-                          src={photo.afterPhoto} 
-                          alt="Depois" 
-                          className="w-full h-64 object-cover cursor-pointer hover:opacity-90 transition-opacity"
-                          onClick={() => setSelectedPhoto(photo)}
-                        />
-                        <div className="absolute bottom-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded text-sm">
-                          Depois
-                        </div>
-                      </div>
+              {/* Endereço */}
+              <Card>
+                <CardHeader title="Endereço" />
+                <CardContent className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-neutral-700 mb-1">Logradouro</label>
+                    <p className="text-neutral-900">{currentPatient.address?.street}</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-700 mb-1">Bairro</label>
+                      <p className="text-neutral-900">{currentPatient.address?.neighborhood}</p>
                     </div>
-                    <div className="p-4">
-                      <p className="text-sm text-neutral-600 mb-2">{photo.description}</p>
-                      <div className="flex flex-wrap gap-1">
-                        {photo.tags.map((tag, index) => (
-                          <span key={index} className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-neutral-100 text-neutral-700">
-                            {tag}
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-700 mb-1">CEP</label>
+                      <p className="text-neutral-900">{currentPatient.address?.zipCode}</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-700 mb-1">Cidade</label>
+                      <p className="text-neutral-900">{currentPatient.address?.city}</p>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-neutral-700 mb-1">Estado</label>
+                      <p className="text-neutral-900">{currentPatient.address?.state}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Informações Médicas */}
+              <Card>
+                <CardHeader title="Informações Médicas" />
+                <CardContent className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-neutral-700 mb-1">Alergias Conhecidas</label>
+                    <div className="flex flex-wrap gap-2">
+                      {filteredRecords.length > 0 && filteredRecords[0].allergies?.map((allergy, index) => (
+                        <span key={index} className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-red-100 text-red-800">
+                          {allergy}
+                        </span>
+                      )) || <p className="text-neutral-500">Nenhuma alergia registrada</p>}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-neutral-700 mb-1">Última Consulta</label>
+                    <p className="text-neutral-900">
+                      {filteredRecords.length > 0 
+                        ? filteredRecords[filteredRecords.length - 1].date.toLocaleDateString('pt-BR')
+                        : 'Nenhuma consulta registrada'
+                      }
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-neutral-700 mb-1">Total de Consultas</label>
+                    <p className="text-neutral-900">{filteredRecords.length}</p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Resumo de Tratamentos */}
+              <Card>
+                <CardHeader title="Resumo de Tratamentos" />
+                <CardContent className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-neutral-700 mb-1">Procedimentos Realizados</label>
+                    <div className="space-y-2">
+                      {filteredRecords.filter(r => r.type === 'procedure').map((record, index) => (
+                        <div key={index} className="flex justify-between items-center p-2 bg-neutral-50 rounded">
+                          <span className="text-sm text-neutral-900">{record.treatment_plan}</span>
+                          <span className="text-xs text-neutral-500">{record.date.toLocaleDateString('pt-BR')}</span>
+                        </div>
+                      ))}
+                      {filteredRecords.filter(r => r.type === 'procedure').length === 0 && (
+                        <p className="text-neutral-500">Nenhum procedimento registrado</p>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeTab === 'historico' && (
+            <div className="space-y-4">
+              {filteredRecords.length > 0 ? (
+                filteredRecords.map((record) => (
+                  <Card key={record.id}>
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-center space-x-3">
+                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                            getRecordTypeColor(record.type)
+                          }`}>
+                            {getRecordTypeText(record.type)}
                           </span>
-                        ))}
+                          <h3 className="text-lg font-medium text-neutral-900">
+                            {record.chief_complaint || getRecordTypeText(record.type)}
+                          </h3>
+                        </div>
+                        <div className="text-right text-sm text-neutral-600">
+                          <p>{record.date.toLocaleDateString('pt-BR')}</p>
+                          <p>{professionals.find(p => p.id === record.professionalId)?.name}</p>
+                        </div>
                       </div>
-                    </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {record.chief_complaint && (
+                          <div>
+                            <h4 className="font-medium text-neutral-700 mb-2">Queixa Principal:</h4>
+                            <p className="text-neutral-600 text-sm">{record.chief_complaint}</p>
+                          </div>
+                        )}
+                        
+                        {record.history_present_illness && (
+                          <div>
+                            <h4 className="font-medium text-neutral-700 mb-2">História da Doença Atual:</h4>
+                            <p className="text-neutral-600 text-sm">{record.history_present_illness}</p>
+                          </div>
+                        )}
+                        
+                        {record.physical_examination && (
+                          <div>
+                            <h4 className="font-medium text-neutral-700 mb-2">Exame Físico:</h4>
+                            <p className="text-neutral-600 text-sm">{record.physical_examination}</p>
+                          </div>
+                        )}
+                        
+                        {record.diagnosis && (
+                          <div>
+                            <h4 className="font-medium text-neutral-700 mb-2">Diagnóstico:</h4>
+                            <p className="text-neutral-600 text-sm">{record.diagnosis}</p>
+                          </div>
+                        )}
+                        
+                        {record.treatment_plan && (
+                          <div>
+                            <h4 className="font-medium text-neutral-700 mb-2">Plano de Tratamento:</h4>
+                            <p className="text-neutral-600 text-sm">{record.treatment_plan}</p>
+                          </div>
+                        )}
+                        
+                        {record.medications && (
+                          <div>
+                            <h4 className="font-medium text-neutral-700 mb-2">Medicações:</h4>
+                            <p className="text-neutral-600 text-sm">{record.medications}</p>
+                          </div>
+                        )}
+                      </div>
+                      
+                      {record.observations && (
+                        <div className="mt-4 pt-4 border-t border-neutral-200">
+                          <h4 className="font-medium text-neutral-700 mb-2">Observações:</h4>
+                          <p className="text-neutral-600 text-sm">{record.observations}</p>
+                        </div>
+                      )}
+                      
+                      <div className="flex justify-end mt-4 pt-4 border-t border-neutral-200">
+                        <Button variant="outline" size="sm">
+                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                          </svg>
+                          Editar
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              ) : (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <svg className="w-12 h-12 text-neutral-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <p className="text-neutral-600">Nenhum registro encontrado para este paciente</p>
+                    <Button className="mt-4" onClick={() => { setModalType('consulta'); setIsModalOpen(true); }}>
+                      Adicionar Primeira Consulta
+                    </Button>
                   </CardContent>
                 </Card>
-              ))}
+              )}
             </div>
-          ) : (
-            <Card>
-              <CardContent className="p-8 text-center">
-                <svg className="w-12 h-12 text-neutral-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <p className="text-neutral-600">Nenhuma foto encontrada para este paciente</p>
-                <Button className="mt-4" onClick={() => { setModalType('foto'); setIsModalOpen(true); }}>
-                  Adicionar Primeiras Fotos
+          )}
+
+          {activeTab === 'fotos' && (
+            <div className="space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className="text-xl font-semibold text-neutral-900">Fotos Comparativas</h2>
+                <Button onClick={() => { setModalType('foto'); setIsModalOpen(true); }}>
+                  <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                  </svg>
+                  Adicionar Fotos
                 </Button>
+              </div>
+              
+              {filteredPhotos.length > 0 ? (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {filteredPhotos.map((photo) => (
+                    <Card key={photo.id} className="overflow-hidden">
+                      <CardHeader 
+                        title={`Tratamento - ${photo.treatmentDate.toLocaleDateString('pt-BR')}`}
+                        subtitle={photo.description} 
+                      />
+                      <CardContent className="p-0">
+                        <div className="grid grid-cols-2">
+                          <div className="relative">
+                            <img 
+                              src={photo.beforePhoto.url} 
+                              alt="Antes" 
+                              className="w-full h-64 object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                              onClick={() => setSelectedPhoto(photo)}
+                            />
+                            <div className="absolute bottom-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded text-sm">
+                              Antes
+                            </div>
+                          </div>
+                          <div className="relative">
+                            <img 
+                              src={photo.afterPhoto?.url || '/api/placeholder/300/400'} 
+                              alt="Depois" 
+                              className="w-full h-64 object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                              onClick={() => setSelectedPhoto(photo)}
+                            />
+                            <div className="absolute bottom-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded text-sm">
+                              Depois
+                            </div>
+                          </div>
+                        </div>
+                        <div className="p-4">
+                          <p className="text-sm text-neutral-600 mb-2">{photo.description}</p>
+                          <p className="text-xs text-neutral-500">
+                            Tratamento realizado em: {photo.treatmentDate.toLocaleDateString('pt-BR')}
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <svg className="w-12 h-12 text-neutral-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <p className="text-neutral-600">Nenhuma foto encontrada para este paciente</p>
+                    <Button className="mt-4" onClick={() => { setModalType('foto'); setIsModalOpen(true); }}>
+                      Adicionar Primeiras Fotos
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'evolucao' && (
+            <Card>
+              <CardHeader title="Linha do Tempo - Evolução do Tratamento" />
+              <CardContent>
+                <div className="space-y-6">
+                  {filteredRecords.map((record, index) => (
+                    <div key={record.id} className="flex items-start space-x-4">
+                      <div className="flex flex-col items-center">
+                        <div className={`w-3 h-3 rounded-full ${
+                          record.type === 'consultation' ? 'bg-blue-500' :
+                          record.type === 'procedure' ? 'bg-purple-500' : 
+                          record.type === 'follow_up' ? 'bg-green-500' : 'bg-red-500'
+                        }`}></div>
+                        {index < filteredRecords.length - 1 && (
+                          <div className="w-0.5 h-16 bg-neutral-200 mt-2"></div>
+                        )}
+                      </div>
+                      <div className="flex-1 pb-8">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                            getRecordTypeColor(record.type)
+                          }`}>
+                            {getRecordTypeText(record.type)}
+                          </span>
+                          <span className="text-sm text-neutral-500">{record.date.toLocaleDateString('pt-BR')}</span>
+                        </div>
+                        <h3 className="font-medium text-neutral-900 mb-1">
+                          {record.chief_complaint || getRecordTypeText(record.type)}
+                        </h3>
+                        <p className="text-sm text-neutral-600 mb-2">{record.history_present_illness}</p>
+                        {record.diagnosis && (
+                          <p className="text-sm text-neutral-800 mb-1"><strong>Diagnóstico:</strong> {record.diagnosis}</p>
+                        )}
+                        {record.treatment_plan && (
+                          <p className="text-sm text-neutral-800"><strong>Tratamento:</strong> {record.treatment_plan}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                  {filteredRecords.length === 0 && (
+                    <p className="text-center text-neutral-500 py-8">Nenhum registro encontrado para este paciente</p>
+                  )}
+                </div>
               </CardContent>
             </Card>
           )}
-        </div>
+        </>
       )}
 
-      {activeTab === 'evolucao' && (
+      {!selectedPatientId && (
         <Card>
-          <CardHeader title="Linha do Tempo - Evolução do Tratamento" />
-          <CardContent>
-            <div className="space-y-6">
-              {filteredRecords.map((record, index) => (
-                <div key={record.id} className="flex items-start space-x-4">
-                  <div className="flex flex-col items-center">
-                    <div className={`w-3 h-3 rounded-full ${
-                      record.type === 'consultation' ? 'bg-primary-500' :
-                      record.type === 'procedure' ? 'bg-secondary-500' : 'bg-success-500'
-                    }`}></div>
-                    {index < filteredRecords.length - 1 && (
-                      <div className="w-0.5 h-16 bg-neutral-200 mt-2"></div>
-                    )}
-                  </div>
-                  <div className="flex-1 pb-8">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                        getRecordTypeColor(record.type)
-                      }`}>
-                        {getRecordTypeText(record.type)}
-                      </span>
-                      <span className="text-sm text-neutral-500">{record.date.toLocaleDateString('pt-BR')}</span>
-                    </div>
-                    <h3 className="font-medium text-neutral-900 mb-1">{record.title}</h3>
-                    <p className="text-sm text-neutral-600">{record.description}</p>
-                    {record.treatment && (
-                      <p className="text-sm text-neutral-800 mt-1"><strong>Tratamento:</strong> {record.treatment}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
+          <CardContent className="p-8 text-center">
+            <svg className="w-12 h-12 text-neutral-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <p className="text-neutral-600 mb-4">Selecione um paciente para visualizar o prontuário</p>
+            <Button onClick={() => navigate('/pacientes')}>
+              Ir para Pacientes
+            </Button>
           </CardContent>
         </Card>
       )}
@@ -372,7 +699,7 @@ const Prontuario: React.FC = () => {
         >
           <form className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input label="Título da Consulta" placeholder="Ex: Consulta de Avaliação" required />
+              <Input label="Queixa Principal" placeholder="Ex: Deseja rejuvenescimento facial" required />
               <Input label="Data" type="date" required />
             </div>
             
@@ -382,21 +709,26 @@ const Prontuario: React.FC = () => {
                 <select className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
                   <option value="consultation">Consulta</option>
                   <option value="procedure">Procedimento</option>
-                  <option value="followup">Retorno</option>
+                  <option value="follow_up">Retorno</option>
+                  <option value="emergency">Emergência</option>
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-neutral-700 mb-1">Profissional</label>
                 <select className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
-                  <option value="prof1">Dr. Carlos Mendes</option>
-                  <option value="prof2">Dra. Ana Silva</option>
+                  {professionals.map(prof => (
+                    <option key={prof.id} value={prof.id}>{prof.name}</option>
+                  ))}
                 </select>
               </div>
             </div>
             
-            <Textarea label="Descrição" placeholder="Descreva os detalhes da consulta..." rows={3} required />
+            <Textarea label="História da Doença Atual" placeholder="Descreva o histórico da condição atual..." rows={3} />
+            <Textarea label="Exame Físico" placeholder="Descreva os achados do exame físico..." rows={3} />
             <Textarea label="Diagnóstico" placeholder="Diagnóstico clínico..." rows={2} />
-            <Textarea label="Tratamento" placeholder="Tratamento realizado ou prescrito..." rows={2} />
+            <Textarea label="Plano de Tratamento" placeholder="Tratamento proposto ou realizado..." rows={3} />
+            <Textarea label="Medicações" placeholder="Medicações prescritas ou em uso..." rows={2} />
+            <Input label="Alergias" placeholder="Alergias conhecidas (separadas por vírgula)" />
             <Textarea label="Observações" placeholder="Observações adicionais..." rows={2} />
             
             <div className="flex justify-end space-x-3 pt-4">
@@ -421,8 +753,8 @@ const Prontuario: React.FC = () => {
         >
           <form className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input label="Procedimento" placeholder="Ex: Toxina Botulínica" required />
-              <Input label="Data" type="date" required />
+              <Input label="Data do Tratamento" type="date" required />
+              <Textarea label="Descrição" placeholder="Ex: Região frontal - Antes e após toxina botulínica" rows={2} />
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -446,9 +778,6 @@ const Prontuario: React.FC = () => {
               </div>
             </div>
             
-            <Textarea label="Descrição" placeholder="Descreva as fotos e o resultado..." rows={3} />
-            <Input label="Tags" placeholder="Ex: frontal, periorbital, toxina (separadas por vírgula)" />
-            
             <div className="flex justify-end space-x-3 pt-4">
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>
                 Cancelar
@@ -461,29 +790,37 @@ const Prontuario: React.FC = () => {
         </Modal>
       )}
 
-      {/* Modal Visualização de Foto */}
+      {/* Modal Visualizar Foto */}
       {selectedPhoto && (
         <Modal
           isOpen={!!selectedPhoto}
           onClose={() => setSelectedPhoto(null)}
-          title={selectedPhoto.procedure}
+          title="Visualizar Fotos"
           size="xl"
         >
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <h3 className="text-lg font-medium mb-2">Antes</h3>
-                <img src={selectedPhoto.beforePhoto} alt="Antes" className="w-full rounded-lg" />
-              </div>
-              <div>
-                <h3 className="text-lg font-medium mb-2">Depois</h3>
-                <img src={selectedPhoto.afterPhoto} alt="Depois" className="w-full rounded-lg" />
-              </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <h3 className="text-lg font-medium mb-2">Antes</h3>
+              <img 
+                src={selectedPhoto.beforePhoto.url} 
+                alt="Antes" 
+                className="w-full h-96 object-cover rounded-lg"
+              />
             </div>
             <div>
-              <p className="text-neutral-600 mb-2">{selectedPhoto.description}</p>
-              <p className="text-sm text-neutral-500">Data: {selectedPhoto.date.toLocaleDateString('pt-BR')}</p>
+              <h3 className="text-lg font-medium mb-2">Depois</h3>
+              <img 
+                src={selectedPhoto.afterPhoto?.url || '/api/placeholder/300/400'} 
+                alt="Depois" 
+                className="w-full h-96 object-cover rounded-lg"
+              />
             </div>
+          </div>
+          <div className="mt-4 p-4 bg-neutral-50 rounded-lg">
+            <p className="text-sm text-neutral-600">{selectedPhoto.description}</p>
+            <p className="text-xs text-neutral-500 mt-2">
+              Tratamento realizado em: {selectedPhoto.treatmentDate.toLocaleDateString('pt-BR')}
+            </p>
           </div>
         </Modal>
       )}

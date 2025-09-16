@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard';
 import Agendamentos from './pages/Agendamentos';
 import Pacientes from './pages/Pacientes';
 import Prontuario from './pages/Prontuario';
+import HistoricoFinanceiro from './pages/HistoricoFinanceiro';
 import Financeiro from './pages/Financeiro';
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
           <Route path="agendamentos" element={<Agendamentos />} />
           <Route path="pacientes" element={<Pacientes />} />
           <Route path="prontuario" element={<Prontuario />} />
+          <Route path="historico-financeiro/:id" element={<HistoricoFinanceiro />} />
           <Route path="financeiro" element={<Financeiro />} />
         </Route>
       </Routes>

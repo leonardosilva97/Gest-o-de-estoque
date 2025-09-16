@@ -1,13 +1,36 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardContent, Button, Input, Textarea, Modal } from '../components/ui';
 import type { PatientFormData } from '../types/index';
 
 const Pacientes: React.FC = () => {
+  const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedPatient, setSelectedPatient] = useState<string | null>(null);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [editingPatient, setEditingPatient] = useState<any>(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    birthDate: '',
+    cpf: '',
+    street: '',
+    neighborhood: '',
+    city: '',
+    state: '',
+    zipCode: '',
+    emergencyContactName: '',
+    emergencyContactPhone: '',
+    emergencyContactRelationship: '',
+    allergies: '',
+    medicalHistory: '',
+    preferredProfessional: '',
+    notes: ''
+  });
 
-  // Dados mockados
+  // Dados mockados expandidos
   const patients = [
     {
       id: '1',
@@ -19,12 +42,22 @@ const Pacientes: React.FC = () => {
       lastVisit: new Date('2024-01-15'),
       totalVisits: 12,
       status: 'active',
+      totalSpent: 1850.00,
+      nextAppointment: new Date('2024-02-10'),
+      allergies: ['Dipirona', 'Penicilina'],
+      medicalHistory: ['Dermatite atópica', 'Melasma'],
+      preferredProfessional: 'Dr. João',
       address: {
         street: 'Rua das Flores, 123',
         neighborhood: 'Centro',
         city: 'São Paulo',
         state: 'SP',
         zipCode: '01234-567'
+      },
+      emergencyContact: {
+        name: 'João Silva',
+        phone: '(11) 88888-8888',
+        relationship: 'Esposo'
       }
     },
     {
@@ -37,12 +70,22 @@ const Pacientes: React.FC = () => {
       lastVisit: new Date('2024-01-10'),
       totalVisits: 8,
       status: 'active',
+      totalSpent: 960.00,
+      nextAppointment: new Date('2024-02-15'),
+      allergies: [],
+      medicalHistory: ['Acne', 'Rosácea'],
+      preferredProfessional: 'Dra. Maria',
       address: {
         street: 'Av. Paulista, 456',
         neighborhood: 'Bela Vista',
         city: 'São Paulo',
         state: 'SP',
         zipCode: '01310-100'
+      },
+      emergencyContact: {
+        name: 'Maria Oliveira',
+        phone: '(11) 77777-7777',
+        relationship: 'Esposa'
       }
     },
     {
@@ -55,12 +98,50 @@ const Pacientes: React.FC = () => {
       lastVisit: new Date('2023-12-20'),
       totalVisits: 5,
       status: 'inactive',
+      totalSpent: 750.00,
+      nextAppointment: null,
+      allergies: ['Ácido salicílico'],
+      medicalHistory: ['Pele sensível'],
+      preferredProfessional: 'Dra. Ana',
       address: {
         street: 'Rua Augusta, 789',
         neighborhood: 'Consolação',
         city: 'São Paulo',
         state: 'SP',
         zipCode: '01305-000'
+      },
+      emergencyContact: {
+        name: 'Carlos Lima',
+        phone: '(11) 66666-6666',
+        relationship: 'Pai'
+      }
+    },
+    {
+      id: '4',
+      name: 'Carlos Mendes Silva',
+      email: 'carlos.mendes@email.com',
+      phone: '(11) 66666-6666',
+      birthDate: new Date('1990-05-12'),
+      cpf: '789.123.456-00',
+      lastVisit: new Date('2024-01-20'),
+      totalVisits: 15,
+      status: 'active',
+      totalSpent: 2100.00,
+      nextAppointment: new Date('2024-02-05'),
+      allergies: [],
+      medicalHistory: ['Cicatrizes de acne', 'Manchas solares'],
+      preferredProfessional: 'Dr. João',
+      address: {
+        street: 'Rua dos Jardins, 321',
+        neighborhood: 'Jardins',
+        city: 'São Paulo',
+        state: 'SP',
+        zipCode: '01234-890'
+      },
+      emergencyContact: {
+        name: 'Ana Mendes',
+        phone: '(11) 55555-5555',
+        relationship: 'Irmã'
       }
     },
   ];
@@ -89,6 +170,92 @@ const Pacientes: React.FC = () => {
     return status === 'active' ? 'Ativo' : 'Inativo';
   };
 
+  // Função para limpar o formulário
+  const clearForm = () => {
+    setFormData({
+      name: '',
+      email: '',
+      phone: '',
+      birthDate: '',
+      cpf: '',
+      street: '',
+      neighborhood: '',
+      city: '',
+      state: '',
+      zipCode: '',
+      emergencyContactName: '',
+      emergencyContactPhone: '',
+      emergencyContactRelationship: '',
+      allergies: '',
+      medicalHistory: '',
+      preferredProfessional: '',
+      notes: ''
+    });
+  };
+
+  // Função para preencher o formulário com dados do paciente
+  const fillFormWithPatientData = (patient: any) => {
+    setFormData({
+      name: patient.name,
+      email: patient.email,
+      phone: patient.phone,
+      birthDate: patient.birthDate.toISOString().split('T')[0],
+      cpf: patient.cpf,
+      street: patient.address.street,
+      neighborhood: patient.address.neighborhood,
+      city: patient.address.city,
+      state: patient.address.state,
+      zipCode: patient.address.zipCode,
+      emergencyContactName: patient.emergencyContact.name,
+      emergencyContactPhone: patient.emergencyContact.phone,
+      emergencyContactRelationship: patient.emergencyContact.relationship,
+      allergies: patient.allergies.join(', '),
+      medicalHistory: patient.medicalHistory.join(', '),
+      preferredProfessional: patient.preferredProfessional,
+      notes: ''
+    });
+  };
+
+  // Handler para editar paciente
+  const handleEditPatient = (patientId: string) => {
+    const patient = patients.find(p => p.id === patientId);
+    if (patient) {
+      setEditingPatient(patient);
+      setIsEditMode(true);
+      fillFormWithPatientData(patient);
+      setIsModalOpen(true);
+    }
+  };
+
+  // Handler para mudanças no formulário
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  // Handler para submit do formulário
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (isEditMode && editingPatient) {
+      // Lógica para salvar edição
+      console.log('Salvando edição do paciente:', editingPatient.id, formData);
+      // Aqui você implementaria a lógica para atualizar o paciente
+    } else {
+      // Lógica para criar novo paciente
+      console.log('Criando novo paciente:', formData);
+      // Aqui você implementaria a lógica para criar um novo paciente
+    }
+    
+    // Fechar modal e limpar estados
+    setIsModalOpen(false);
+    setIsEditMode(false);
+    setEditingPatient(null);
+    clearForm();
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -99,7 +266,12 @@ const Pacientes: React.FC = () => {
             Gerencie o cadastro de pacientes da clínica
           </p>
         </div>
-        <Button onClick={() => setIsModalOpen(true)}>
+        <Button onClick={() => {
+          clearForm();
+          setIsEditMode(false);
+          setEditingPatient(null);
+          setIsModalOpen(true);
+        }}>
           <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
@@ -151,7 +323,7 @@ const Pacientes: React.FC = () => {
               subtitle={`${filteredPatients.length} paciente(s) encontrado(s)`} 
             />
             <CardContent className="p-0">
-              <div className="divide-y divide-gray-200">
+              <div className="divide-y divide-gray-200 max-h-96 overflow-y-auto scrollbar-hide">
                 {filteredPatients.map((patient) => (
                   <div 
                     key={patient.id} 
@@ -222,7 +394,7 @@ const Pacientes: React.FC = () => {
                           <p className="text-sm text-gray-600">{calculateAge(patient.birthDate)} anos</p>
                         </div>
                         
-                        <div className="space-y-3 text-sm">
+                        <div className="space-y-3 text-sm max-h-64 overflow-y-auto scrollbar-thin">
                           <div>
                             <span className="font-medium text-gray-700">Email:</span>
                             <p className="text-gray-600">{patient.email}</p>
@@ -236,6 +408,10 @@ const Pacientes: React.FC = () => {
                             <p className="text-gray-600">{patient.cpf}</p>
                           </div>
                           <div>
+                            <span className="font-medium text-gray-700">Profissional Preferido:</span>
+                            <p className="text-gray-600">{patient.preferredProfessional}</p>
+                          </div>
+                          <div>
                             <span className="font-medium text-gray-700">Endereço:</span>
                             <p className="text-gray-600">
                               {patient.address.street}<br/>
@@ -243,6 +419,37 @@ const Pacientes: React.FC = () => {
                               CEP: {patient.address.zipCode}
                             </p>
                           </div>
+                          <div>
+                            <span className="font-medium text-gray-700">Contato de Emergência:</span>
+                            <p className="text-gray-600">
+                              {patient.emergencyContact.name} ({patient.emergencyContact.relationship})<br/>
+                              {patient.emergencyContact.phone}
+                            </p>
+                          </div>
+                          {patient.allergies.length > 0 && (
+                            <div>
+                              <span className="font-medium text-gray-700">Alergias:</span>
+                              <div className="flex flex-wrap gap-1 mt-1">
+                                {patient.allergies.map((allergy, index) => (
+                                  <span key={index} className="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">
+                                    {allergy}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                          {patient.medicalHistory.length > 0 && (
+                            <div>
+                              <span className="font-medium text-gray-700">Histórico Médico:</span>
+                              <div className="flex flex-wrap gap-1 mt-1">
+                                {patient.medicalHistory.map((condition, index) => (
+                                  <span key={index} className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+                                    {condition}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </CardContent>
@@ -261,6 +468,20 @@ const Pacientes: React.FC = () => {
                           <span className="font-medium">{patient.lastVisit.toLocaleDateString('pt-BR')}</span>
                         </div>
                         <div className="flex justify-between items-center">
+                          <span className="text-sm text-gray-600">Próxima Consulta</span>
+                          <span className="font-medium">
+                            {patient.nextAppointment ? patient.nextAppointment.toLocaleDateString('pt-BR') : 'Não agendada'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-gray-600">Total Gasto</span>
+                          <span className="font-medium text-green-600">R$ {patient.totalSpent.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-sm text-gray-600">Ticket Médio</span>
+                          <span className="font-medium">R$ {(patient.totalSpent / patient.totalVisits).toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
                           <span className="text-sm text-gray-600">Status</span>
                           <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                             getStatusColor(patient.status)
@@ -275,24 +496,48 @@ const Pacientes: React.FC = () => {
                   <Card>
                     <CardHeader title="Ações" />
                     <CardContent>
-                      <div className="space-y-2">
-                        <Button variant="outline" size="sm" className="w-full justify-start">
+                      <div className="space-y-2 max-h-48 overflow-y-auto scrollbar-thin">
+                        <Button variant="outline" size="sm" className="w-full justify-start" onClick={() => handleEditPatient(patient.id)}>
                           <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                           </svg>
                           Editar Dados
                         </Button>
-                        <Button variant="outline" size="sm" className="w-full justify-start">
+                        <Button variant="outline" size="sm" className="w-full justify-start" onClick={() => navigate('/agendamentos')}>
                           <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
                           Agendar Consulta
                         </Button>
-                        <Button variant="outline" size="sm" className="w-full justify-start">
+                        <Button variant="outline" size="sm" className="w-full justify-start" onClick={() => navigate(`/prontuario?patientId=${patient.id}&patientName=${encodeURIComponent(patient.name)}`)}>
                           <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                           </svg>
                           Ver Prontuário
+                        </Button>
+                        <Button variant="outline" size="sm" className="w-full justify-start" onClick={() => navigate(`/historico-financeiro/${patient.id}`)}>
+                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                          </svg>
+                          Histórico Financeiro
+                        </Button>
+                        <Button variant="outline" size="sm" className="w-full justify-start">
+                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 7.89a2 2 0 002.83 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                          </svg>
+                          Enviar Email
+                        </Button>
+                        <Button variant="outline" size="sm" className="w-full justify-start">
+                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          </svg>
+                          Exportar Dados
+                        </Button>
+                        <Button variant="outline" size="sm" className="w-full justify-start">
+                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                          Inativar Paciente
                         </Button>
                       </div>
                     </CardContent>
@@ -313,48 +558,164 @@ const Pacientes: React.FC = () => {
         </div>
       </div>
 
-      {/* Modal Novo Paciente */}
+      {/* Modal Novo/Editar Paciente */}
       <Modal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title="Novo Paciente"
+        onClose={() => {
+          setIsModalOpen(false);
+          setIsEditMode(false);
+          setEditingPatient(null);
+          clearForm();
+        }}
+        title={isEditMode ? "Editar Paciente" : "Novo Paciente"}
         size="lg"
       >
-        <form className="space-y-4">
+        <form className="space-y-4" onSubmit={handleFormSubmit}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input label="Nome Completo" placeholder="Digite o nome completo" required />
-            <Input label="Email" type="email" placeholder="email@exemplo.com" />
+            <Input 
+              label="Nome Completo" 
+              placeholder="Digite o nome completo" 
+              value={formData.name}
+              onChange={(e) => handleInputChange('name', e.target.value)}
+              required 
+            />
+            <Input 
+              label="Email" 
+              type="email" 
+              placeholder="email@exemplo.com" 
+              value={formData.email}
+              onChange={(e) => handleInputChange('email', e.target.value)}
+            />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Input label="Telefone" placeholder="(11) 99999-9999" required />
-            <Input label="Data de Nascimento" type="date" required />
-            <Input label="CPF" placeholder="000.000.000-00" />
+            <Input 
+              label="Telefone" 
+              placeholder="(11) 99999-9999" 
+              value={formData.phone}
+              onChange={(e) => handleInputChange('phone', e.target.value)}
+              required 
+            />
+            <Input 
+              label="Data de Nascimento" 
+              type="date" 
+              value={formData.birthDate}
+              onChange={(e) => handleInputChange('birthDate', e.target.value)}
+              required 
+            />
+            <Input 
+              label="CPF" 
+              placeholder="000.000.000-00" 
+              value={formData.cpf}
+              onChange={(e) => handleInputChange('cpf', e.target.value)}
+            />
           </div>
           
           <div className="border-t pt-4">
             <h3 className="font-medium text-gray-900 mb-3">Endereço</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Input label="CEP" placeholder="00000-000" className="md:col-span-1" />
-              <Input label="Rua" placeholder="Nome da rua" className="md:col-span-2" />
+              <Input 
+                label="CEP" 
+                placeholder="00000-000" 
+                value={formData.zipCode}
+                onChange={(e) => handleInputChange('zipCode', e.target.value)}
+                className="md:col-span-1" 
+              />
+              <Input 
+                label="Rua" 
+                placeholder="Nome da rua" 
+                value={formData.street}
+                onChange={(e) => handleInputChange('street', e.target.value)}
+                className="md:col-span-2" 
+              />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
-              <Input label="Número" placeholder="123" />
-              <Input label="Complemento" placeholder="Apto 45" />
-              <Input label="Bairro" placeholder="Centro" />
-              <Input label="Cidade" placeholder="São Paulo" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+              <Input 
+                label="Bairro" 
+                placeholder="Centro" 
+                value={formData.neighborhood}
+                onChange={(e) => handleInputChange('neighborhood', e.target.value)}
+              />
+              <Input 
+                label="Cidade" 
+                placeholder="São Paulo" 
+                value={formData.city}
+                onChange={(e) => handleInputChange('city', e.target.value)}
+              />
+              <Input 
+                label="Estado" 
+                placeholder="SP" 
+                value={formData.state}
+                onChange={(e) => handleInputChange('state', e.target.value)}
+              />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-              <Input label="Estado" placeholder="SP" />
-              <Textarea label="Observações" placeholder="Observações adicionais sobre o paciente" rows={3} />
+          </div>
+
+          <div className="border-t pt-4">
+            <h3 className="font-medium text-gray-900 mb-3">Contato de Emergência</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Input 
+                label="Nome" 
+                placeholder="Nome do contato" 
+                value={formData.emergencyContactName}
+                onChange={(e) => handleInputChange('emergencyContactName', e.target.value)}
+              />
+              <Input 
+                label="Telefone" 
+                placeholder="(11) 99999-9999" 
+                value={formData.emergencyContactPhone}
+                onChange={(e) => handleInputChange('emergencyContactPhone', e.target.value)}
+              />
+              <Input 
+                label="Parentesco" 
+                placeholder="Ex: Esposo, Mãe, Pai" 
+                value={formData.emergencyContactRelationship}
+                onChange={(e) => handleInputChange('emergencyContactRelationship', e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="border-t pt-4">
+            <h3 className="font-medium text-gray-900 mb-3">Informações Médicas</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Input 
+                label="Profissional Preferido" 
+                placeholder="Dr. João, Dra. Maria" 
+                value={formData.preferredProfessional}
+                onChange={(e) => handleInputChange('preferredProfessional', e.target.value)}
+              />
+              <Input 
+                label="Alergias" 
+                placeholder="Dipirona, Penicilina (separar por vírgula)" 
+                value={formData.allergies}
+                onChange={(e) => handleInputChange('allergies', e.target.value)}
+              />
+            </div>
+            <div className="mt-4">
+              <Textarea 
+                label="Histórico Médico" 
+                placeholder="Dermatite atópica, Melasma (separar por vírgula)" 
+                value={formData.medicalHistory}
+                onChange={(e) => handleInputChange('medicalHistory', e.target.value)}
+                rows={3} 
+              />
             </div>
           </div>
           
           <div className="flex justify-end space-x-3 pt-4">
-            <Button variant="outline" onClick={() => setIsModalOpen(false)}>
+            <Button 
+              variant="outline" 
+              type="button"
+              onClick={() => {
+                setIsModalOpen(false);
+                setIsEditMode(false);
+                setEditingPatient(null);
+                clearForm();
+              }}
+            >
               Cancelar
             </Button>
             <Button type="submit">
-              Cadastrar Paciente
+              {isEditMode ? "Salvar Alterações" : "Cadastrar Paciente"}
             </Button>
           </div>
         </form>
