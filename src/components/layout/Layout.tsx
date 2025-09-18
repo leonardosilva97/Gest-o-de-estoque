@@ -96,6 +96,7 @@ const Layout: React.FC = () => {
         variants={sidebarVariants}
         transition={{ duration: 0.3, ease: "easeInOut" }}
         initial={false}
+        style={{ overflow: 'visible' }}
       >
         <div className="flex flex-col h-full">
           {/* Logo */}
@@ -107,9 +108,11 @@ const Layout: React.FC = () => {
           >
             <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent" />
             <div className="flex items-center space-x-3 relative z-10">
-              <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-                <FavoriteIcon fontSize="medium" />
-              </div>
+              {!sidebarCollapsed && (
+                <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                  <FavoriteIcon fontSize="medium" />
+                </div>
+              )}
               {!sidebarCollapsed && (
                 <div>
                   <h1 className="text-xl font-bold text-white font-forum">
@@ -135,19 +138,21 @@ const Layout: React.FC = () => {
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 px-4 py-8 space-y-3 overflow-y-auto scrollbar-hide">
+          <nav className="flex-1 px-4 py-8 space-y-2 overflow-y-auto scrollbar-hide" style={{ overflow: 'visible' }}>
             {navigation.map((item) => {
               const isActive = location.pathname === item.href;
               return (
-                <div key={item.name} className="relative group">
+                <div key={item.name} className="relative group" style={{ overflow: 'visible' }}>
                   <motion.div
                     whileHover={{ scale: 1.02 }}
                     transition={{ duration: 0.2 }}
+                    style={{ overflow: 'visible' }}
                   >
                     <Link
                       to={item.href}
                       className={cn(
-                        "flex items-center px-4 py-4 text-sm font-medium rounded-xl transition-all duration-300 relative overflow-hidden",
+                        "flex items-center text-sm font-medium rounded-xl transition-all duration-300 relative overflow-hidden",
+                        sidebarCollapsed ? "px-2 py-3 justify-center" : "px-4 py-4",
                         isActive
                           ? "text-white shadow-lg"
                           : "text-gray-700 hover:bg-gradient-to-r hover:from-gray-100 hover:to-gray-50 hover:text-gray-900"
@@ -163,8 +168,8 @@ const Layout: React.FC = () => {
                       )}
                       <div
                         className={cn(
-                          "flex items-center justify-center w-10 h-10 rounded-lg transition-all duration-300 relative z-10",
-                          sidebarCollapsed ? "mr-0" : "mr-4",
+                          "flex items-center justify-center rounded-lg transition-all duration-300 relative z-10",
+                          sidebarCollapsed ? "w-10 h-10" : "w-10 h-10 mr-4",
                           isActive
                             ? "bg-white/20 text-white"
                             : "bg-gray-100 text-gray-600 group-hover:bg-yellow-100 group-hover:text-yellow-700"
@@ -206,9 +211,11 @@ const Layout: React.FC = () => {
                       )}
                       {sidebarCollapsed && item.badge && (
                         <span 
-                          className="absolute -top-1 -right-1 w-5 h-5 text-white text-xs rounded-full flex items-center justify-center font-bold"
+                          className="absolute -top-0.5 -right-0.5 w-5 h-5 text-white text-xs rounded-full flex items-center justify-center font-bold shadow-lg z-10"
                           style={{
-                            background: 'linear-gradient(135deg, #F2DB96 0%, #CC990C 100%)'
+                            background: 'linear-gradient(135deg, #F2DB96 0%, #CC990C 100%)',
+                            minWidth: '20px',
+                            minHeight: '20px'
                           }}
                         >
                           {item.badge}
@@ -221,6 +228,11 @@ const Layout: React.FC = () => {
                       <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1 w-2 h-2 bg-gray-900 rotate-45" />
                       <div className="font-medium">{item.name}</div>
                       <div className="text-xs text-gray-300 mt-1">{item.description}</div>
+                      {item.badge && (
+                        <div className="text-xs text-yellow-300 mt-1 font-semibold">
+                          {item.badge} pendente{item.badge > 1 ? 's' : ''}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -232,21 +244,30 @@ const Layout: React.FC = () => {
           <div className="p-4 border-t border-gray-200/50">
             <div
               className={cn(
-                "flex items-center p-3 rounded-xl bg-gradient-to-r from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-50 transition-all duration-300 cursor-pointer group relative",
-                sidebarCollapsed && "justify-center"
+                "flex items-center rounded-xl bg-gradient-to-r from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-50 transition-all duration-300 cursor-pointer group relative",
+                sidebarCollapsed ? "justify-center p-2" : "p-3"
               )}
               title={sidebarCollapsed ? "Dr. Exemplo - Administrador" : ""}
             >
               <div className="relative">
                 <div 
-                  className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg"
+                  className={cn(
+                    "rounded-xl flex items-center justify-center shadow-lg",
+                    sidebarCollapsed ? "w-10 h-10" : "w-12 h-12"
+                  )}
                   style={{
                     background: 'linear-gradient(135deg, #F2DB96 0%, #CC990C 100%)'
                   }}
                 >
-                  <span className="text-white text-sm font-bold">DR</span>
+                  <span className={cn(
+                    "text-white font-bold",
+                    sidebarCollapsed ? "text-xs" : "text-sm"
+                  )}>DR</span>
                 </div>
-                <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full" />
+                <div className={cn(
+                  "absolute bg-green-500 border-2 border-white rounded-full",
+                  sidebarCollapsed ? "-bottom-0.5 -right-0.5 w-3 h-3" : "-bottom-1 -right-1 w-4 h-4"
+                )} />
               </div>
               {!sidebarCollapsed && (
                 <div className="ml-4 flex-1">

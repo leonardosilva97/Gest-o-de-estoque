@@ -7,9 +7,12 @@ const Pacientes: React.FC = () => {
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [selectedPatient, setSelectedPatient] = useState<string | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingPatient, setEditingPatient] = useState<any>(null);
+  const [isInactivateModalOpen, setIsInactivateModalOpen] = useState(false);
+  const [patientToInactivate, setPatientToInactivate] = useState<any>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -146,11 +149,15 @@ const Pacientes: React.FC = () => {
     },
   ];
 
-  const filteredPatients = patients.filter(patient =>
-    patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    patient.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    patient.phone.includes(searchTerm)
-  );
+  const filteredPatients = patients.filter(patient => {
+    const matchesSearch = patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      patient.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      patient.phone.includes(searchTerm);
+    
+    const matchesStatus = statusFilter === 'all' || patient.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
 
   const calculateAge = (birthDate: Date) => {
     const today = new Date();
@@ -256,6 +263,31 @@ const Pacientes: React.FC = () => {
     clearForm();
   };
 
+  // Handler para abrir modal de inativação
+  const handleInactivatePatient = (patient: any) => {
+    setPatientToInactivate(patient);
+    setIsInactivateModalOpen(true);
+  };
+
+  // Handler para confirmar inativação
+  const handleConfirmInactivation = () => {
+    if (patientToInactivate) {
+      console.log('Inativando paciente:', patientToInactivate.id);
+      // Aqui você implementaria a lógica para inativar o paciente
+      // Por exemplo: updatePatientStatus(patientToInactivate.id, 'inactive');
+    }
+    
+    // Fechar modal e limpar estados
+    setIsInactivateModalOpen(false);
+    setPatientToInactivate(null);
+  };
+
+  // Handler para cancelar inativação
+  const handleCancelInactivation = () => {
+    setIsInactivateModalOpen(false);
+    setPatientToInactivate(null);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -297,17 +329,15 @@ const Pacientes: React.FC = () => {
               />
             </div>
             <div className="flex items-center space-x-2">
-              <select className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+              <select 
+                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
                 <option value="all">Todos os status</option>
                 <option value="active">Ativos</option>
                 <option value="inactive">Inativos</option>
               </select>
-              <Button variant="outline" size="sm">
-                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                Exportar
-              </Button>
             </div>
           </div>
         </CardContent>
@@ -394,7 +424,7 @@ const Pacientes: React.FC = () => {
                           <p className="text-sm text-gray-600">{calculateAge(patient.birthDate)} anos</p>
                         </div>
                         
-                        <div className="space-y-3 text-sm max-h-64 overflow-y-auto scrollbar-thin">
+                        <div className="space-y-4 text-sm max-h-64 overflow-y-auto scrollbar-hide p-4">
                           <div>
                             <span className="font-medium text-gray-700">Email:</span>
                             <p className="text-gray-600">{patient.email}</p>
@@ -496,7 +526,7 @@ const Pacientes: React.FC = () => {
                   <Card>
                     <CardHeader title="Ações" />
                     <CardContent>
-                      <div className="space-y-2 max-h-48 overflow-y-auto scrollbar-thin">
+                      <div className="space-y-2 p-4">
                         <Button variant="outline" size="sm" className="w-full justify-start" onClick={() => handleEditPatient(patient.id)}>
                           <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -527,13 +557,7 @@ const Pacientes: React.FC = () => {
                           </svg>
                           Enviar Email
                         </Button>
-                        <Button variant="outline" size="sm" className="w-full justify-start">
-                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                          </svg>
-                          Exportar Dados
-                        </Button>
-                        <Button variant="outline" size="sm" className="w-full justify-start">
+                        <Button variant="outline" size="sm" className="w-full justify-start" onClick={() => handleInactivatePatient(patient)}>
                           <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
@@ -719,6 +743,59 @@ const Pacientes: React.FC = () => {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      {/* Modal de Confirmação de Inativação */}
+      <Modal 
+        isOpen={isInactivateModalOpen} 
+        onClose={handleCancelInactivation}
+        title="Confirmar Inativação"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center space-x-3">
+            <div className="flex-shrink-0">
+              <svg className="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 18.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            </div>
+            <div className="flex-1">
+              <h3 className="text-lg font-medium text-gray-900">
+                Tem certeza que deseja inativar este paciente?
+              </h3>
+              {patientToInactivate && (
+                <p className="text-sm text-gray-600 mt-1">
+                  <strong>{patientToInactivate.name}</strong> será marcado como inativo e não aparecerá nas listagens principais.
+                </p>
+              )}
+            </div>
+          </div>
+          
+          <div className="bg-yellow-50 border border-yellow-200 rounded-md p-3">
+            <div className="flex">
+              <svg className="w-5 h-5 text-yellow-400 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+              </svg>
+              <div className="text-sm text-yellow-700">
+                <p><strong>Atenção:</strong> Esta ação pode ser revertida posteriormente através das configurações do sistema.</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end space-x-3 pt-4">
+            <Button 
+              variant="outline" 
+              onClick={handleCancelInactivation}
+            >
+              Cancelar
+            </Button>
+            <Button 
+              variant="danger"
+              onClick={handleConfirmInactivation}
+            >
+              Sim, Inativar Paciente
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

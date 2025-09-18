@@ -8,5 +8,8 @@ export type { CardProps, CardHeaderProps, CardContentProps, CardFooterProps } fr
 export { default as Input, Textarea } from './Input';
 export type { InputProps, TextareaProps } from './Input';
 
+export { default as Select } from './Select';
+export type { SelectProps } from './Select';
+
 export { default as Modal, ModalHeader, ModalBody, ModalFooter } from './Modal';
 export type { ModalProps, ModalHeaderProps, ModalBodyProps, ModalFooterProps } from './Modal';

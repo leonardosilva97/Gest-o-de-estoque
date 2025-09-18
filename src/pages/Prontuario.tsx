@@ -14,6 +14,8 @@ const Prontuario: React.FC = () => {
   const [selectedPhoto, setSelectedPhoto] = useState<BeforeAfterPhoto | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [showSuggestions, setShowSuggestions] = useState<boolean>(false);
+  const [cameFromPatients, setCameFromPatients] = useState<boolean>(false);
+
 
   // Capturar dados da URL
   useEffect(() => {
@@ -24,6 +26,9 @@ const Prontuario: React.FC = () => {
       setSelectedPatientId(patientId);
       setSelectedPatientName(decodeURIComponent(patientName));
       setSearchTerm(decodeURIComponent(patientName));
+      setCameFromPatients(true); // Usuário veio da página de pacientes
+    } else {
+      setCameFromPatients(false); // Usuário acessou diretamente pelo menu
     }
   }, [searchParams]);
 
@@ -138,6 +143,7 @@ const Prontuario: React.FC = () => {
     setSelectedPatientName(patient.name);
     setSearchTerm(patient.name);
     setShowSuggestions(false);
+    setCameFromPatients(false); // Quando seleciona um paciente na própria tela, não mostra botão voltar
   };
 
   // Função para lidar com mudanças no input de pesquisa
@@ -218,6 +224,97 @@ const Prontuario: React.FC = () => {
   const filteredRecords = medicalRecords.filter(record => record.patientId === selectedPatientId);
   const filteredPhotos = beforeAfterPhotos.filter(photo => photo.patientId === selectedPatientId);
 
+  // Função para exportar histórico clínico
+  const exportHistoricoClinico = () => {
+    if (!currentPatient || filteredRecords.length === 0) {
+      alert('Nenhum histórico disponível para exportação');
+      return;
+    }
+
+    const content = `
+HISTÓRICO CLÍNICO - ${currentPatient.name.toUpperCase()}
+Data de Nascimento: ${currentPatient.birthDate.toLocaleDateString('pt-BR')}
+Email: ${currentPatient.email}
+Telefone: ${currentPatient.phone}
+Idade: ${calculateAge(currentPatient.birthDate)} anos
+
+ENDEREÇO:
+${currentPatient.address?.street}
+${currentPatient.address?.neighborhood}, ${currentPatient.address?.city} - ${currentPatient.address?.state}
+CEP: ${currentPatient.address?.zipCode}
+
+HISTÓRICO DE CONSULTAS:
+${filteredRecords.map(record => `
+Data: ${record.date.toLocaleDateString('pt-BR')}
+Tipo: ${getRecordTypeText(record.type)}
+Profissional: ${professionals.find(p => p.id === record.professionalId)?.name || 'N/A'}
+Queixa Principal: ${record.chief_complaint || 'N/A'}
+Exame Físico: ${record.physical_examination || 'N/A'}
+Diagnóstico: ${record.diagnosis || 'N/A'}
+Plano de Tratamento: ${record.treatment_plan || 'N/A'}
+Medicações: ${record.medications || 'N/A'}
+Observações: ${record.observations || 'N/A'}
+${'='.repeat(80)}
+`).join('')}
+
+Relatório gerado em: ${new Date().toLocaleString('pt-BR')}
+    `.trim();
+
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `historico_clinico_${currentPatient.name.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  // Função para exportar evolução do tratamento
+  const exportEvolucaoTratamento = () => {
+    if (!currentPatient || filteredRecords.length === 0) {
+      alert('Nenhuma evolução disponível para exportação');
+      return;
+    }
+
+    const procedimentos = filteredRecords.filter(r => r.type === 'procedure');
+    const consultas = filteredRecords.filter(r => r.type === 'consultation');
+
+    const content = `
+EVOLUÇÃO DO TRATAMENTO - ${currentPatient.name.toUpperCase()}
+Data de Nascimento: ${currentPatient.birthDate.toLocaleDateString('pt-BR')}
+Email: ${currentPatient.email}
+
+LINHA DO TEMPO - EVOLUÇÃO DO TRATAMENTO:
+${filteredRecords.sort((a, b) => a.date.getTime() - b.date.getTime()).map((record, index) => `
+${index + 1}. ${record.date.toLocaleDateString('pt-BR')} - ${getRecordTypeText(record.type)}
+   Profissional: ${professionals.find(p => p.id === record.professionalId)?.name || 'N/A'}
+   ${record.type === 'procedure' ? 'Procedimento' : 'Consulta'}: ${record.chief_complaint || record.treatment_plan || 'N/A'}
+   ${record.treatment_plan ? `Tratamento: ${record.treatment_plan}` : ''}
+   ${record.observations ? `Observações: ${record.observations}` : ''}
+`).join('')}
+
+RESUMO ESTATÍSTICO:
+- Total de Consultas: ${consultas.length}
+- Total de Procedimentos: ${procedimentos.length}
+- Período de Tratamento: ${filteredRecords.length > 0 ? 
+  `${new Date(Math.min(...filteredRecords.map(r => r.date.getTime()))).toLocaleDateString('pt-BR')} a ${new Date(Math.max(...filteredRecords.map(r => r.date.getTime()))).toLocaleDateString('pt-BR')}` : 'N/A'}
+
+Relatório gerado em: ${new Date().toLocaleString('pt-BR')}
+    `.trim();
+
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `evolucao_tratamento_${currentPatient.name.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const calculateAge = (birthDate: Date) => {
     const today = new Date();
     const age = today.getFullYear() - birthDate.getFullYear();
@@ -233,12 +330,14 @@ const Prontuario: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <Button variant="outline" onClick={() => navigate('/pacientes')}>
-            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            Voltar
-          </Button>
+          {cameFromPatients && (
+            <Button variant="outline" onClick={() => navigate('/pacientes')}>
+              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+              Voltar
+            </Button>
+          )}
           <div>
             <h1 className="text-3xl font-bold text-neutral-900">
               Prontuário - {selectedPatientName || 'Paciente'}
@@ -282,6 +381,70 @@ const Prontuario: React.FC = () => {
         </div>
       </div>
 
+
+
+      {!selectedPatientId && (
+        <Card>
+          <CardHeader title="Lista de Pacientes" />
+          <CardContent>
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Nome
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Email
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Telefone
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Idade
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Ações
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {patients.map((patient) => (
+                    <tr key={patient.id} className="hover:bg-gray-50">
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm font-medium text-gray-900">{patient.name}</div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm text-gray-600">{patient.email}</div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm text-gray-600">{patient.phone}</div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm text-gray-600">{calculateAge(patient.birthDate)} anos</div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            handleSelectPatient(patient);
+                            setActiveTab('dados');
+                          }}
+                          className={selectedPatientId === patient.id ? 'bg-primary-50 border-primary-300' : ''}
+                        >
+                          {selectedPatientId === patient.id ? 'Selecionado' : 'Selecionar'}
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {selectedPatientId && (
         <>
           {/* Tabs */}
@@ -306,6 +469,22 @@ const Prontuario: React.FC = () => {
                 }`}
               >
                 Histórico Clínico
+                {activeTab === 'historico' && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      exportHistoricoClinico();
+                    }}
+                    className="ml-2 text-xs"
+                  >
+                    <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Exportar
+                  </Button>
+                )}
               </button>
               <button
                 onClick={() => setActiveTab('fotos')}
@@ -326,6 +505,22 @@ const Prontuario: React.FC = () => {
                 }`}
               >
                 Evolução
+                {activeTab === 'evolucao' && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      exportEvolucaoTratamento();
+                    }}
+                    className="ml-2 text-xs"
+                  >
+                    <svg className="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Exportar
+                  </Button>
+                )}
               </button>
             </nav>
           </div>
@@ -675,42 +870,28 @@ const Prontuario: React.FC = () => {
         </>
       )}
 
-      {!selectedPatientId && (
-        <Card>
-          <CardContent className="p-8 text-center">
-            <svg className="w-12 h-12 text-neutral-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-            <p className="text-neutral-600 mb-4">Selecione um paciente para visualizar o prontuário</p>
-            <Button onClick={() => navigate('/pacientes')}>
-              Ir para Pacientes
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
       {/* Modal Nova Consulta */}
       {modalType === 'consulta' && (
         <Modal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
-          title="Nova Consulta"
+          title="Nova Consulta Estética"
           size="lg"
         >
           <form className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input label="Queixa Principal" placeholder="Ex: Deseja rejuvenescimento facial" required />
-              <Input label="Data" type="date" required />
+              <Input label="Objetivo do Tratamento" placeholder="Ex: Rejuvenescimento facial, harmonização..." required />
+              <Input label="Data da Consulta" type="date" required />
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-neutral-700 mb-1">Tipo de Registro</label>
+                <label className="block text-sm font-medium text-neutral-700 mb-1">Tipo de Atendimento</label>
                 <select className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
-                  <option value="consultation">Consulta</option>
-                  <option value="procedure">Procedimento</option>
-                  <option value="follow_up">Retorno</option>
-                  <option value="emergency">Emergência</option>
+                  <option value="consultation">Consulta Inicial</option>
+                  <option value="procedure">Procedimento Estético</option>
+                  <option value="follow_up">Retorno/Avaliação</option>
+                  <option value="maintenance">Manutenção</option>
                 </select>
               </div>
               <div>
@@ -723,13 +904,21 @@ const Prontuario: React.FC = () => {
               </div>
             </div>
             
-            <Textarea label="História da Doença Atual" placeholder="Descreva o histórico da condição atual..." rows={3} />
-            <Textarea label="Exame Físico" placeholder="Descreva os achados do exame físico..." rows={3} />
-            <Textarea label="Diagnóstico" placeholder="Diagnóstico clínico..." rows={2} />
-            <Textarea label="Plano de Tratamento" placeholder="Tratamento proposto ou realizado..." rows={3} />
-            <Textarea label="Medicações" placeholder="Medicações prescritas ou em uso..." rows={2} />
-            <Input label="Alergias" placeholder="Alergias conhecidas (separadas por vírgula)" />
-            <Textarea label="Observações" placeholder="Observações adicionais..." rows={2} />
+            <Textarea label="Queixas e Expectativas" placeholder="Descreva as principais queixas estéticas e expectativas do paciente..." rows={3} />
+            <Textarea label="Avaliação Estética" placeholder="Análise facial/corporal, assimetrias, sinais de envelhecimento..." rows={3} />
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Textarea label="Procedimentos Realizados" placeholder="Toxina botulínica, preenchimento, bioestimuladores..." rows={3} />
+              <Textarea label="Produtos Utilizados" placeholder="Marca, quantidade, diluição..." rows={3} />
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Input label="Contraindicações" placeholder="Gravidez, alergias, medicamentos..." />
+              <Input label="Próximo Retorno" type="date" />
+            </div>
+            
+            <Textarea label="Cuidados Pós-Procedimento" placeholder="Orientações para casa, restrições, cuidados..." rows={2} />
+            <Textarea label="Observações Gerais" placeholder="Informações adicionais relevantes..." rows={2} />
             
             <div className="flex justify-end space-x-3 pt-4">
               <Button variant="outline" onClick={() => setIsModalOpen(false)}>

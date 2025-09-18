@@ -43,6 +43,39 @@ const Agendamentos: React.FC = () => {
   const [isCalendarModalOpen, setIsCalendarModalOpen] = useState(false);
   const [calendarDate, setCalendarDate] = useState(new Date());
 
+  // Dados mockados para os selects
+  const mockPatients = [
+    { id: '1', name: 'Ana Silva', phone: '(11) 99999-1111' },
+    { id: '2', name: 'Carlos Santos', phone: '(11) 99999-2222' },
+    { id: '3', name: 'Maria Oliveira', phone: '(11) 99999-3333' },
+    { id: '4', name: 'João Costa', phone: '(11) 99999-4444' },
+    { id: '5', name: 'Fernanda Lima', phone: '(11) 99999-5555' },
+    { id: '6', name: 'Pedro Almeida', phone: '(11) 99999-6666' },
+    { id: '7', name: 'Juliana Rocha', phone: '(11) 99999-7777' },
+    { id: '8', name: 'Roberto Ferreira', phone: '(11) 99999-8888' }
+  ];
+
+  const mockProfessionals = [
+    { id: '1', name: 'Dra. Maria Silva', specialty: 'Dermatologista' },
+    { id: '2', name: 'Dr. João Santos', specialty: 'Cirurgião Plástico' },
+    { id: '3', name: 'Dra. Ana Costa', specialty: 'Esteticista' },
+    { id: '4', name: 'Dr. Carlos Lima', specialty: 'Dermatologista' },
+    { id: '5', name: 'Dra. Fernanda Rocha', specialty: 'Fisioterapeuta Dermato-Funcional' }
+  ];
+
+  const mockServices = [
+    { id: '1', name: 'Limpeza de Pele', duration: 60, price: 120.00 },
+    { id: '2', name: 'Peeling Químico', duration: 90, price: 200.00 },
+    { id: '3', name: 'Botox', duration: 30, price: 800.00 },
+    { id: '4', name: 'Preenchimento', duration: 45, price: 600.00 },
+    { id: '5', name: 'Microagulhamento', duration: 75, price: 180.00 },
+    { id: '6', name: 'Radiofrequência', duration: 60, price: 150.00 },
+    { id: '7', name: 'Criolipólise', duration: 120, price: 400.00 },
+    { id: '8', name: 'Massagem Modeladora', duration: 90, price: 100.00 },
+    { id: '9', name: 'Drenagem Linfática', duration: 60, price: 80.00 },
+    { id: '10', name: 'Hidrafacial', duration: 75, price: 250.00 }
+  ];
+
   // Effect para preencher formulário quando editando
   useEffect(() => {
     if (isEditMode && editingAppointment) {
@@ -92,17 +125,22 @@ const Agendamentos: React.FC = () => {
       console.log('Salvando edição do agendamento:', editingAppointment.id, formData);
       // Aqui você implementaria a lógica para atualizar o agendamento
     } else {
+      // Buscar dados do serviço selecionado para obter duração e preço
+      const selectedService = mockServices.find(service => service.name === formData.service);
+      const serviceDuration = selectedService ? selectedService.duration : 60;
+      const servicePrice = selectedService ? selectedService.price : 0;
+      
       // Criar novo agendamento
       const newAppointment = {
         id: Date.now().toString(),
         patient: formData.patient,
         professional: formData.professional,
         time: formData.startTime,
-        duration: 60, // duração padrão de 60 minutos
+        duration: serviceDuration, // usar duração do serviço selecionado
         service: formData.service,
         status: 'scheduled' as const,
         phone: '(11) 00000-0000', // telefone padrão
-        price: 0, // preço padrão
+        price: servicePrice, // usar preço do serviço selecionado
         notes: formData.notes || '',
         room: 'Sala 1' // sala padrão
       };
@@ -245,13 +283,29 @@ const Agendamentos: React.FC = () => {
     setSelectedTimeSlot('');
   };
   
+  // Função para verificar se um horário está ocupado por um agendamento
+  const isTimeSlotOccupied = (timeSlot: string): boolean => {
+    const [hour, minute] = timeSlot.split(':').map(Number);
+    const slotTime = hour * 60 + minute; // Converter para minutos
+    
+    return appointments.some(appointment => {
+      const [aptHour, aptMinute] = appointment.time.split(':').map(Number);
+      const aptStartTime = aptHour * 60 + aptMinute;
+      const aptEndTime = aptStartTime + appointment.duration;
+      
+      // Verificar se o horário está dentro do intervalo do agendamento
+      return slotTime >= aptStartTime && slotTime < aptEndTime;
+    });
+  };
+
   const isTimeSlotBlocked = (timeSlot: string): boolean => {
     const dateKey = selectedDate.toISOString().split('T')[0];
     const timeKey = `${dateKey}-${timeSlot}`;
     
     return blockedSlots.day.has(timeKey) || 
            blockedSlots.week.has(timeKey) || 
-           blockedSlots.month.has(timeKey);
+           blockedSlots.month.has(timeKey) ||
+           isTimeSlotOccupied(timeSlot); // Adicionar verificação de ocupação
   };
   
   const openBlockModal = () => {
@@ -563,7 +617,9 @@ const Agendamentos: React.FC = () => {
                               <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
                                 <path fillRule="evenodd" d="M13.477 14.89A6 6 0 015.11 6.524l8.367 8.368zm1.414-1.414L6.524 5.11a6 6 0 008.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z" clipRule="evenodd" />
                               </svg>
-                              <span className="text-sm font-medium">Horário bloqueado</span>
+                              <span className="text-sm font-medium">
+                                {isTimeSlotOccupied(timeSlot) ? 'Horário ocupado' : 'Horário bloqueado'}
+                              </span>
                             </div>
                           </div>
                         ) : (
@@ -773,18 +829,42 @@ const Agendamentos: React.FC = () => {
       >
         <form className="space-y-4" onSubmit={handleFormSubmit}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input 
-              label="Paciente" 
-              placeholder="Selecione o paciente" 
-              value={formData.patient}
-              onChange={(e) => handleInputChange('patient', e.target.value)}
-            />
-            <Input 
-              label="Profissional" 
-              placeholder="Selecione o profissional" 
-              value={formData.professional}
-              onChange={(e) => handleInputChange('professional', e.target.value)}
-            />
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Paciente
+              </label>
+              <select 
+                value={formData.patient}
+                onChange={(e) => handleInputChange('patient', e.target.value)}
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                required
+              >
+                <option value="">Selecione o paciente</option>
+                {mockPatients.map(patient => (
+                  <option key={patient.id} value={patient.name}>
+                    {patient.name} - {patient.phone}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Profissional
+              </label>
+              <select 
+                value={formData.professional}
+                onChange={(e) => handleInputChange('professional', e.target.value)}
+                className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                required
+              >
+                <option value="">Selecione o profissional</option>
+                {mockProfessionals.map(professional => (
+                  <option key={professional.id} value={professional.name}>
+                    {professional.name} - {professional.specialty}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Input 
@@ -806,12 +886,34 @@ const Agendamentos: React.FC = () => {
               onChange={(e) => handleInputChange('endTime', e.target.value)}
             />
           </div>
-          <Input 
-            label="Serviço" 
-            placeholder="Tipo de atendimento" 
-            value={formData.service}
-            onChange={(e) => handleInputChange('service', e.target.value)}
-          />
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Serviço
+            </label>
+            <select 
+              value={formData.service}
+              onChange={(e) => {
+                handleInputChange('service', e.target.value);
+                // Atualizar automaticamente o horário de fim baseado na duração do serviço
+                const selectedService = mockServices.find(service => service.name === e.target.value);
+                if (selectedService && formData.startTime) {
+                  const startTime = new Date(`2000-01-01T${formData.startTime}:00`);
+                  const endTime = new Date(startTime.getTime() + selectedService.duration * 60000);
+                  const endTimeString = endTime.toTimeString().slice(0, 5);
+                  handleInputChange('endTime', endTimeString);
+                }
+              }}
+              className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              required
+            >
+              <option value="">Selecione o serviço</option>
+              {mockServices.map(service => (
+                <option key={service.id} value={service.name}>
+                  {service.name} - {service.duration}min - R$ {service.price.toFixed(2)}
+                </option>
+              ))}
+            </select>
+          </div>
           <Input 
             label="Observações" 
             placeholder="Observações adicionais (opcional)" 
