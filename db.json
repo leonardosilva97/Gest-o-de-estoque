@@ -1,0 +1,395 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "name": "Admin Master",
+      "email": "leo@email.com",
+      "password": "123456",
+      "unit": "Administração",
+      "role": "ADMIN",
+      "status": "ACTIVE",
+      "createdAt": "2024-01-15T10:00:00.000Z",
+      "updatedAt": "2026-02-09T21:25:23.662Z",
+      "createdBy": "system"
+    },
+    {
+      "id": "2",
+      "name": "Maria Silva",
+      "email": "maria@unidade1.com",
+      "password": "123456",
+      "unit": "Unidade Centro",
+      "role": "USER",
+      "status": "ACTIVE",
+      "createdAt": "2024-01-16T09:00:00.000Z",
+      "updatedAt": "2024-01-16T09:00:00.000Z",
+      "createdBy": "1"
+    },
+    {
+      "id": "3",
+      "name": "João Santos",
+      "email": "joao@unidade2.com",
+      "password": "123456",
+      "unit": "Unidade Norte",
+      "role": "USER",
+      "status": "ACTIVE",
+      "createdAt": "2024-01-17T11:00:00.000Z",
+      "updatedAt": "2024-01-17T11:00:00.000Z",
+      "createdBy": "1"
+    },
+    {
+      "status": "ACTIVE",
+      "id": "c778",
+      "updatedAt": "2026-02-09T21:02:10.467Z"
+    },
+    {
+      "id": "433f",
+      "status": "ACTIVE",
+      "createdAt": "2026-02-09T21:16:03.428Z",
+      "updatedAt": "2026-02-09T21:16:03.428Z",
+      "name": "pedro",
+      "email": "pedro@email.com",
+      "unit": "4",
+      "password": "123456",
+      "role": "USER"
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "1",
+      "companyName": "Papelaria Central LTDA",
+      "cnpj": "12345678000190",
+      "contact": "(11) 3456-7890",
+      "category": "EXPEDIENTE",
+      "contractStart": "2024-01-01",
+      "contractEnd": "2024-12-31",
+      "status": "ACTIVE",
+      "createdAt": "2024-01-10T10:00:00.000Z",
+      "updatedAt": "2024-01-10T10:00:00.000Z",
+      "createdBy": "1"
+    },
+    {
+      "id": "2",
+      "companyName": "Limpeza Total S.A.",
+      "cnpj": "98765432000111",
+      "contact": "(11) 9876-5432",
+      "category": "LIMPEZA",
+      "contractStart": "2024-01-01",
+      "contractEnd": "2024-12-31",
+      "status": "ACTIVE",
+      "createdAt": "2024-01-10T11:00:00.000Z",
+      "updatedAt": "2024-01-10T11:00:00.000Z",
+      "createdBy": "1"
+    },
+    {
+      "id": "3",
+      "companyName": "Alimentos Frescos ME",
+      "cnpj": "11122233000144",
+      "contact": "(11) 2222-3333",
+      "category": "ALIMENTICIOS",
+      "contractStart": "2024-01-01",
+      "contractEnd": "2024-12-31",
+      "status": "ACTIVE",
+      "createdAt": "2024-01-10T12:00:00.000Z",
+      "updatedAt": "2024-01-10T12:00:00.000Z",
+      "createdBy": "1"
+    }
+  ],
+  "items": [
+    {
+      "id": "1",
+      "code": "EXP001",
+      "description": "Papel A4 - Resma 500 folhas",
+      "category": "EXPEDIENTE",
+      "supplierId": "1",
+      "unitOfMeasure": "RESMA",
+      "unitPrice": 25.5,
+      "status": "ACTIVE",
+      "minimumStock": 50,
+      "createdAt": "2024-01-11T10:00:00.000Z",
+      "updatedAt": "2024-01-11T10:00:00.000Z",
+      "createdBy": "1"
+    },
+    {
+      "id": "2",
+      "code": "EXP002",
+      "description": "Caneta Esferográfica Azul",
+      "category": "EXPEDIENTE",
+      "supplierId": "1",
+      "unitOfMeasure": "UNIDADE",
+      "unitPrice": 1.5,
+      "status": "ACTIVE",
+      "minimumStock": 100,
+      "createdAt": "2024-01-11T11:00:00.000Z",
+      "updatedAt": "2024-01-11T11:00:00.000Z",
+      "createdBy": "1"
+    },
+    {
+      "id": "3",
+      "code": "LMP001",
+      "description": "Desinfetante 5L",
+      "category": "LIMPEZA",
+      "supplierId": "2",
+      "unitOfMeasure": "LITRO",
+      "unitPrice": 18.9,
+      "status": "ACTIVE",
+      "minimumStock": 30,
+      "createdAt": "2024-01-11T12:00:00.000Z",
+      "updatedAt": "2024-01-11T12:00:00.000Z",
+      "createdBy": "1"
+    },
+    {
+      "id": "4",
+      "code": "LMP002",
+      "description": "Papel Higiênico - Fardo 64 rolos",
+      "category": "LIMPEZA",
+      "supplierId": "2",
+      "unitOfMeasure": "FARDO",
+      "unitPrice": 45,
+      "status": "ACTIVE",
+      "minimumStock": 20,
+      "createdAt": "2024-01-11T13:00:00.000Z",
+      "updatedAt": "2024-01-11T13:00:00.000Z",
+      "createdBy": "1"
+    },
+    {
+      "id": "5",
+      "code": "ALM001",
+      "description": "Café em Pó 500g",
+      "category": "ALIMENTICIOS",
+      "supplierId": "3",
+      "unitOfMeasure": "QUILOGRAMA",
+      "unitPrice": 22,
+      "status": "ACTIVE",
+      "minimumStock": 15,
+      "createdAt": "2024-01-11T14:00:00.000Z",
+      "updatedAt": "2024-01-11T14:00:00.000Z",
+      "createdBy": "1"
+    }
+  ],
+  "stockBalances": [
+    {
+      "id": "1",
+      "itemId": "1",
+      "quantity": 110,
+      "minimumQuantity": 50,
+      "lastMovementAt": "2026-02-09T21:11:38.335Z",
+      "updatedAt": "2026-02-09T21:11:38.335Z"
+    },
+    {
+      "id": "2",
+      "itemId": "2",
+      "quantity": 200,
+      "minimumQuantity": 100,
+      "lastMovementAt": "2026-02-09T21:11:38.357Z",
+      "updatedAt": "2026-02-09T21:11:38.357Z"
+    },
+    {
+      "id": "3",
+      "itemId": "3",
+      "quantity": 25,
+      "minimumQuantity": 30,
+      "lastMovementAt": "2024-01-20T12:00:00.000Z",
+      "updatedAt": "2024-01-20T12:00:00.000Z"
+    },
+    {
+      "id": "4",
+      "itemId": "4",
+      "quantity": 45,
+      "minimumQuantity": 20,
+      "lastMovementAt": "2024-01-20T13:00:00.000Z",
+      "updatedAt": "2024-01-20T13:00:00.000Z"
+    },
+    {
+      "id": "5",
+      "itemId": "5",
+      "quantity": 10,
+      "minimumQuantity": 15,
+      "lastMovementAt": "2024-01-20T14:00:00.000Z",
+      "updatedAt": "2024-01-20T14:00:00.000Z"
+    }
+  ],
+  "requisitions": [
+    {
+      "id": "1",
+      "requestingUnit": "Unidade Centro",
+      "requestingUserId": "2",
+      "requestingUserName": "Maria Silva",
+      "category": "EXPEDIENTE",
+      "items": [
+        {
+          "itemId": "1",
+          "itemDescription": "Papel A4 - Resma 500 folhas",
+          "quantity": 10,
+          "unitPrice": 25.5,
+          "totalPrice": 255
+        },
+        {
+          "itemId": "2",
+          "itemDescription": "Caneta Esferográfica Azul",
+          "quantity": 50,
+          "unitPrice": 1.5,
+          "totalPrice": 75
+        }
+      ],
+      "observations": "Material urgente para o setor administrativo",
+      "status": "APPROVED",
+      "createdAt": "2024-01-22T09:00:00.000Z",
+      "updatedAt": "2026-02-09T21:11:38.321Z",
+      "reviewedBy": "1",
+      "reviewedByName": "Admin Master",
+      "reviewedAt": "2026-02-09T21:11:38.321Z",
+      "rejectionReason": null
+    },
+    {
+      "id": "2",
+      "requestingUnit": "Unidade Norte",
+      "requestingUserId": "3",
+      "requestingUserName": "João Santos",
+      "category": "LIMPEZA",
+      "items": [
+        {
+          "itemId": "3",
+          "itemDescription": "Desinfetante 5L",
+          "quantity": 8,
+          "unitPrice": 18.9,
+          "totalPrice": 151.2
+        }
+      ],
+      "observations": "Reposição mensal",
+      "status": "APPROVED",
+      "createdAt": "2024-01-21T10:00:00.000Z",
+      "updatedAt": "2024-01-21T15:00:00.000Z",
+      "reviewedBy": "1",
+      "reviewedByName": "Admin Master",
+      "reviewedAt": "2024-01-21T15:00:00.000Z",
+      "rejectionReason": null
+    }
+  ],
+  "stockMovements": [
+    {
+      "id": "1",
+      "itemId": "1",
+      "type": "ENTRY",
+      "quantity": 100,
+      "balanceBefore": 20,
+      "balanceAfter": 120,
+      "reason": "Entrada de mercadoria - Fornecedor",
+      "requisitionId": null,
+      "userId": "1",
+      "createdAt": "2024-01-20T10:00:00.000Z"
+    },
+    {
+      "id": "2",
+      "itemId": "3",
+      "type": "EXIT",
+      "quantity": 8,
+      "balanceBefore": 33,
+      "balanceAfter": 25,
+      "reason": "Saída para requisição aprovada",
+      "requisitionId": "2",
+      "userId": "1",
+      "createdAt": "2024-01-21T15:30:00.000Z"
+    },
+    {
+      "id": "1770671498335",
+      "itemId": "1",
+      "type": "EXIT",
+      "quantity": 10,
+      "balanceBefore": 120,
+      "balanceAfter": 110,
+      "reason": "Saída para requisição aprovada",
+      "requisitionId": "1",
+      "userId": "system",
+      "createdAt": "2026-02-09T21:11:38.335Z"
+    },
+    {
+      "id": "1770671498357",
+      "itemId": "2",
+      "type": "EXIT",
+      "quantity": 50,
+      "balanceBefore": 250,
+      "balanceAfter": 200,
+      "reason": "Saída para requisição aprovada",
+      "requisitionId": "1",
+      "userId": "system",
+      "createdAt": "2026-02-09T21:11:38.357Z"
+    }
+  ],
+  "supplyOrders": [
+    {
+      "id": "1",
+      "requisitionId": "2",
+      "supplierId": "2",
+      "supplierName": "Limpeza Total S.A.",
+      "requestingUnit": "Unidade Norte",
+      "items": [
+        {
+          "itemId": "3",
+          "itemDescription": "Desinfetante 5L",
+          "quantity": 8,
+          "unitPrice": 18.9,
+          "totalPrice": 151.2
+        }
+      ],
+      "totalValue": 151.2,
+      "generatedBy": "1",
+      "generatedByName": "Admin Master",
+      "generatedAt": "2024-01-21T15:00:00.000Z",
+      "readonly": true
+    },
+    {
+      "id": "1770671498375",
+      "requisitionId": "1",
+      "supplierId": "1",
+      "supplierName": "Papelaria Central LTDA",
+      "requestingUnit": "Unidade Centro",
+      "items": [
+        {
+          "itemId": "1",
+          "itemDescription": "Papel A4 - Resma 500 folhas",
+          "quantity": 10,
+          "unitPrice": 25.5,
+          "totalPrice": 255
+        },
+        {
+          "itemId": "2",
+          "itemDescription": "Caneta Esferográfica Azul",
+          "quantity": 50,
+          "unitPrice": 1.5,
+          "totalPrice": 75
+        }
+      ],
+      "totalValue": 330,
+      "generatedBy": "1",
+      "generatedByName": "Admin Master",
+      "generatedAt": "2026-02-09T21:11:38.375Z",
+      "readonly": true
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "1",
+      "action": "CREATE",
+      "userId": "1",
+      "userName": "Admin Master",
+      "entityType": "User",
+      "entityId": "2",
+      "details": "Criação de usuário Maria Silva",
+      "ipAddress": "192.168.1.100",
+      "userAgent": "Mozilla/5.0",
+      "createdAt": "2024-01-16T09:00:00.000Z"
+    },
+    {
+      "id": "2",
+      "action": "APPROVE",
+      "userId": "1",
+      "userName": "Admin Master",
+      "entityType": "Requisition",
+      "entityId": "2",
+      "details": "Aprovação de requisição da Unidade Norte",
+      "ipAddress": "192.168.1.100",
+      "userAgent": "Mozilla/5.0",
+      "createdAt": "2024-01-21T15:00:00.000Z"
+    }
+  ]
+}
